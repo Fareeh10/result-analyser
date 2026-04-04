@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teachers List</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  <style>
+
+    body{
+      padding: 50px;
+      background: #f9f9f9;
+    }
+    .subject-card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: 0.2s ease;
+}
+
+.subject-card:hover {
+    transform: translateY(-3px);
+}
+
+.subject-code {
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.subject-name {
+    color: gray;
+    margin-top: 3px;
+}
+
+.teacher-list {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+}
+
+.teacher-name {
+    margin: 4px 0;
+}
+
+.menu-wrapper {
+    position: relative;
+}
+
+.menu-icon {
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+}
+
+.menu-icon:hover {
+    background: #f0f0f0;
+}
+
+/* Dropdown */
+.dropdown-menu {
+    position: absolute;
+    top: 30px;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    width: 130px;
+    display: none;
+    overflow: hidden;
+    z-index: 100;
+}
+
+.dropdown-item {
+    padding: 10px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dropdown-item:hover {
+    background: #f5f7fa;
+}
+
+.delete-item {
+    color: #d32f2f;
+}
+  </style>
+</head>
+<body>
+  <div class="subject-card">
+
+    <div class="subject-top">
+        <div>
+          <div style="display: flex;justify-content: space-between;">
+            <span class="subject-code">CST204</span>
+            
+            </div>
+            <p class="subject-name">Database Management System</p>
+            <p class="teacher-name"><i class="fa-solid fa-user"></i> Ms. Gaya Nair</p>
+        </div>
+    </div>
+</div>
+
+<script>
+  document.querySelectorAll('.menu-icon').forEach(icon => {
+
+    icon.addEventListener('click', function (e) {
+        e.stopPropagation();
+
+        // Close other open dropdowns
+        document.querySelectorAll('.dropdown-menu')
+            .forEach(menu => menu.style.display = 'none');
+
+        const dropdown = this.nextElementSibling;
+        dropdown.style.display =
+            dropdown.style.display === 'block' ? 'none' : 'block';
+    });
+
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function () {
+    document.querySelectorAll('.dropdown-menu')
+        .forEach(menu => menu.style.display = 'none');
+});
+</script>
+</body>
+</html>
