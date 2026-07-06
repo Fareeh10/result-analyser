@@ -65,7 +65,7 @@
 
         
         
-        <div class="subjects-section dept-div">
+        {{!-- <div class="subjects-section dept-div">
 
             <h2 style="text-align:left;">Subjects</h2>
             <div class="actions">
@@ -89,7 +89,7 @@
 
             <div id="subjects-container"></div>
 
-        </div>
+        </div> --}}
 
         
     </div>
@@ -101,12 +101,10 @@
                 <p id="modal-title">Add next Admission Year</p>
                 <hr>
                 <label class="modal-label" for="modal_years_field">Admission Year</label>
-                <input class="modal-input" type="number" id="modal_years_field" value="{{nextYear}}" min="2025" required><br>
+                <input class="modal-input" type="number" id="modal_years_field" value="{{nextYear}}" min="{{nextYear}}" max="9999" required><br>
                 <label class="modal-label" for="modal_batches_field">Number of Batches</label>
                 <input class="modal-input" type="number" id="modal_batches_field" value="1" min="1" required><br>
-                <label class="modal-label" for="modal_students_field">Number of Students (optional)</label>
-                <p class="modal-helper-text">Students number will be updated as students list are uploaded</p>
-                <input class="modal-input" type="number" id="modal_students_field" value="0" min="0" required><br>
+                
                 <button style="margin-top:10px;" id="submit-new-year-btn" class="faculty-green-btn">Add Year</button>  
                 <button style="display:none;margin-top:10px;" id="confirm-Year-btn" class="faculty-green-btn">Confirm</button>  
                 <button style="display:none;margin-top:15px" id="cancel-Year-btn" class="red-btn">Cancel</button>

@@ -25,7 +25,6 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public'))); //For every request, check the public folder first and, if the requested file exists there, send it directly to the browse
 app.use(fileUpload());
 
-
 app.use(session({
   secret: 'ktu-secret',
   resave: false,
@@ -35,7 +34,7 @@ app.use(session({
   }
 }));
 
-app.use(express.json());          // ⭐ REQUIRED
+app.use(express.json());          // REQUIRED
 app.use(express.urlencoded({ extended: true })); // optional but good
 
 app.use("/", indexRoutes);

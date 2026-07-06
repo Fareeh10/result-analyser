@@ -11,9 +11,9 @@ router.get("/", async (req, res) => {
     res.render("index",{home:true,shownavlinks:true,allYears:allYears});
 }); 
 
-router.get("/howitworks", (req, res) => {
-    res.render("howitworks",{how:true,shownavlinks:true});
-});
+// router.get("/howitworks", (req, res) => {
+//     res.render("howitworks",{how:true,shownavlinks:true});
+// });
 
 router.get("/about", (req, res) => {
     res.render("about",{about:true,shownavlinks:true});
@@ -28,7 +28,9 @@ router.get("/analytics", (req, res) => {
 });
 
 router.get("/facultylogin",(req,res)=>{
-    res.render("facultylogin",{shownavlinks:false})
+    const error = req.session.facultyLoginError;
+    delete req.session.facultyLoginError;
+    res.render("facultylogin",{shownavlinks:false, error});
 })
 
 router.get("/get-batches",async (req,res)=>{
@@ -94,7 +96,6 @@ router.post('/result',async (req,res)=>{
     let course_registered_students = {};
 
     //1. Pre-extract ALL register numbers with indices (ONCE)
-
     const regMatches = [];
     let m;
 
@@ -222,6 +223,7 @@ router.post('/result',async (req,res)=>{
         return res.status(400).json({ error: "Grade section not found in PDF" });
     }
     let dept_text = afterDeptText.slice(0, grade_Section_index); //// Only subject-related text
+    dept_text = dept_text.replace(/--\s*\d+\s*of\s*\d+\s*--/gi, "")
 
     let subjects = [];
 
@@ -270,7 +272,7 @@ router.post('/result',async (req,res)=>{
     for (let sub_index = 0; sub_index < subjects.length; sub_index++){
 
         const subject = subjects[sub_index];
-        let teacher = subject_teachers[subject.courseCode] || '--';
+        let teacher = subject_teachers[subject.courseCode] || '';
         let subjectwithCode_str = subjectwithCode[sub_index];
         let courseCode = subject.courseCode;
 

@@ -4,14 +4,34 @@ const facultyPageHelper = require('../helpers/facultyPageHelpers')
 
 const path = require('path'); 
 
-router.post('/login', (req, res) => {
-    res.send('login successful');
-})
+const facultyAuth = (req, res, next) => {
+    if (req.session.faculty && req.session.faculty.dept) {
+        console.log("Faculty authenticated for department:", req.session.faculty.dept);
+        console.log("Faculty session", req.session.faculty);
+        return next();
+    }
+    res.redirect('/facultylogin');
+};
 
-router.get("/facultypage",async(req,res)=>{
-    const dept = req.query.dept;
+router.post('/login', async (req, res) => {
+    const { dept, password } = req.body;
+    const expectedPassword = process.env.FACULTY_PASSWORD || 'faculty123';
+
+    if (!password || password !== expectedPassword) {
+        req.session.facultyLoginError = 'Invalid password';
+        return res.redirect('/facultylogin');
+    }
+
+    req.session.faculty = { dept };
+    return res.redirect('/faculty/facultypage');
+});
+
+router.use(facultyAuth);
+
+router.get("/facultypage", async (req, res) => {
+    const dept = req.session.faculty.dept;
     let {lastFourYears,sortedDetails,reverseSortedDetails} = await facultyPageHelper.getYearDetails(dept);
-    let nextYear = lastFourYears[lastFourYears.length - 1].year + 1;
+    let nextYear = sortedDetails[sortedDetails.length - 1].year + 1;
     res.render("facultyPage",{facultyPage:true, lastFourYears : lastFourYears, allYearDetails : reverseSortedDetails,dept:dept, nextYear : nextYear})
 })
 

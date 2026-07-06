@@ -192,19 +192,19 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
     doc.font("Helvetica-Bold")
     let pass_percentage_including_FE_withheld_and_Absent = subject.pass_percentage_including_FE_withheld_and_Absent;
     doc.text(pass_percentage_including_FE_withheld_and_Absent, x,y+12, {width : colWidths[8],align:'center'})
+    y += rowHeight;
+    
     if(y>(doc.page.height - 100))
     {
       doc.addPage();
       y = 20;
     }
-    else{
-      y += rowHeight;
-    }
     siNo++;
     doc.font("Helvetica")
   })
 
-  if(y>(doc.page.height - 100))
+  // Check if we need a new page for the summary section
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
@@ -221,49 +221,41 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("Date of publication of result",startX+5,y+6)
   doc.text(":  "+publishedDate,colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("No. of students whose results are withheld",startX+5,y+6)
   doc.text(":  "+withheldCount,colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("No. of students who appeared in all courses (A)",startX+5,y+6)
   doc.text(":  "+presentAllSubjects_Count,colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("No. of students who passed in all courses (P)",startX+5,y+6)
   doc.text(":  "+passedAllSubjects_Count,colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
@@ -275,37 +267,31 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
       no_of_registered_students=current;
   }
   doc.text(":  "+ no_of_registered_students,colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("Pass percentage without absentees (P/A)",startX+5,y+6)
   doc.text(":  "+total_Passpercentage_without_absentees+'%',colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("Semester Pass percentage (P/R)",startX+5,y+6)
   doc.text(":  "+total_Semester_Passpercentage+'%',colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   let result = await db.get().collection('batches').findOne({adm_year:year,dept:dept_short,batch:division});
@@ -322,7 +308,7 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   overallPassPercentage = (overallPassPercentage / Object.keys(batch_PassPercentages).length).toFixed(2);
   let last_year_result = await db.get().collection('batches').findOne({adm_year:year-1,dept:dept_short,batch:division}) ;
   let last_year_percentages = last_year_result?.passPercentages || [];
-  let last_year_passpercentage = "--"; 
+  let last_year_passpercentage = ""; 
   for(let i of last_year_percentages){
     if(i.semester == semester_number){
       last_year_passpercentage = i.percentage;
@@ -331,7 +317,7 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   }
   let second_last_year_result = await db.get().collection('batches').findOne({adm_year:year-2,dept:dept_short,batch:division});
   let second_last_year_percentages = second_last_year_result?.passPercentages || [];
-  let second_last_year_passpercentage = "--";
+  let second_last_year_passpercentage = "";
   if(second_last_year_passpercentage){
     for(let i of second_last_year_percentages){
       if(i.semester == semester_number){
@@ -353,44 +339,40 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   doc.text(last_year+" Admission",startX+onethird + 58, y+5)
   doc.text(second_last_year+" Admission",startX+(2*onethird)+58, y+5)
   doc.font("Helvetica")
-  if(last_year_passpercentage !== "--"){
+  if(last_year_passpercentage !== ""){
     doc.text(last_year_passpercentage+'%',startX+onethird + 80, y+21)
   }
   else{
-    doc.text("--",startX+onethird + 80, y+21)
+    doc.text("",startX+onethird + 80, y+21)
   }
-  if(second_last_year_passpercentage !== "--"){
+  if(second_last_year_passpercentage !== ""){
     doc.text(second_last_year_passpercentage+'%',startX+(2*onethird)+80, y+21)
   }
   else{
-    doc.text("--",startX+(2*onethird)+80, y+21)
+    doc.text("",startX+(2*onethird)+80, y+21)
   }
-  if(y>(doc.page.height - 100))
+  y+=33
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=33
   }
 
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("No of Students who passed in all courses including the current result",startX+5,y+6)
-  doc.text(":  --",colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  doc.text(":  ",colonPos,y+6)
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   // async function getStrength(dept, year) {
   //   const data = await db.get().collection('dept').findOne({ dept: dept});
   //   const details = data?.details || [];
   //   const yearData = details.find(d => d.year === year);
-  //   return yearData?.students ?? "--";
+  //   return yearData?.students ?? "";
   // }
 
   // const strength = await getStrength(dept_short, year);
@@ -398,25 +380,21 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("No of students in the department (current semester)",startX+5,y+6)
   doc.text(":  "+student_count,colonPos,y+6)
-  if(y>(doc.page.height - 100))
+  y+=18
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=18
   }
 
   doc.rect(startX,y,totalWidth,rowHeight).stroke()
   doc.text("Overall pass percentage",startX+5,y+6)
   doc.text(":  ",colonPos,y+6)//+overallPassPercentage+'%'
-  if(y>(doc.page.height - 100))
+  y+=35
+  if(y>(doc.page.height - 80))
   {
     doc.addPage();
     y = 20;
-  }
-  else{
-    y+=35
   }
   
   doc.font("Helvetica-Bold").fontSize(10)

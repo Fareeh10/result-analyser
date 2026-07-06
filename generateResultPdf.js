@@ -131,6 +131,18 @@ async function generateResultPDF(studentMap , courseCodes, batch_name,semester, 
             x += colWidths[2];
             doc.fillColor('black')
           }
+          else if(grade.toUpperCase() === "FAIL")
+          {
+              doc.rect(x+0.5, y+0.5, colWidths[2]-1, rowHeight-1).fill("#FC100D");
+              doc.fillColor('white').text("F",x + padding,y + 7,{ width: colWidths[2]});
+              x += colWidths[2];
+              doc.fillColor('black')
+          }
+          else if(grade.toUpperCase() === "PASS")
+          {
+              doc.text("P",x + padding,y + 7,{ width: colWidths[2]});
+              x += colWidths[2];
+          }
           else{
               doc.text(grade,x + padding,y + 7,{ width: colWidths[2]});
               x += colWidths[2];

@@ -1,9 +1,18 @@
 const year_selecter  = document.getElementById('year_selecter')
 const batch_selecter = document.getElementById('batch_selecter')
-const dept = document.querySelector(".faculty-title").dataset.dept;
 const loadBatchBtn = document.getElementById('load-batch-btn')
+const facultyTitle = document.querySelector(".faculty-title")
+const dept = facultyTitle ? facultyTitle.dataset.dept : null;
 
-year_selecter.addEventListener('change',async ()=>{
+let faculty_passPercentages;
+let faculty_students;
+
+if (!dept) {
+    console.warn("facultyPage: missing .faculty-title data-dept; batch requests will be disabled.");
+}
+
+if (year_selecter && batch_selecter && loadBatchBtn) {
+    year_selecter.addEventListener('change',async ()=>{
 
     loadBatchBtn.disabled = true;
     loadBatchBtn.style.backgroundColor = "rgb(150, 150, 150)";
@@ -23,6 +32,11 @@ year_selecter.addEventListener('change',async ()=>{
     batch_selecter.innerHTML = `<option value="" disabled selected>Select Batch</option>`;
     let selected_year = year_selecter.value;
 
+    if (!dept) {
+        alert("Unable to determine department. Please reload the faculty page.");
+        return;
+    }
+
     // call backend via fetch
     const response = await fetch(
         `/faculty/batches?dept=${dept}&year=${selected_year}`
@@ -39,15 +53,12 @@ year_selecter.addEventListener('change',async ()=>{
 })
 
 
-batch_selecter.addEventListener('change',()=>{
-    loadBatchBtn.disabled = false;
-    loadBatchBtn.style.backgroundColor = "rgb(25, 193, 25)"
-})
+    batch_selecter.addEventListener('change',()=>{
+        loadBatchBtn.disabled = false;
+        loadBatchBtn.style.backgroundColor = "rgb(25, 193, 25)"
+    })
 
-let faculty_passPercentages;
-let faculty_students;
-
-loadBatchBtn.addEventListener('click',async()=>{
+    loadBatchBtn.addEventListener('click',async()=>{
     let batchDataDiv = document.getElementById('batch-data-div');
     batchDataDiv.innerHTML = ``//<span class="loader"></span>
     batchDataDiv.style.backgroundColor = "transparent"
@@ -129,6 +140,8 @@ loadBatchBtn.addEventListener('click',async()=>{
         semesterOptions += `<option value="${semesters[i]}"${selected}>${semesters[i]}</option>`;
         console.log(semesters[i])
     }
+    const lastSemesterNum = parseInt(semesters[semesters.length - 1].slice(1));
+    semesterOptions += `<option value="S${lastSemesterNum + 1}">S${lastSemesterNum + 1}</option>`;
 
     let last_semester = semesters.at(-1);
 
@@ -264,6 +277,7 @@ loadBatchBtn.addEventListener('click',async()=>{
     initCSVUpload()
     semesterSelectFunction();
 })
+}
 
 const container = document.getElementById('subjects-container');
 

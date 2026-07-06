@@ -1,6 +1,9 @@
 <section id="facultylogin">
     <p style="color:black">Login to access your department data</p><br>
-    <form action="/faculty/facultypage" class="login-div" method="GET">
+    {{#if error}}
+        <p class="error-message" style="color:red; font-weight:bold;">{{error}}</p><Br>
+    {{/if}}
+    <form action="/faculty/login" class="login-div" method="POST">
         <h2>Faculty Login</h2>
       
         <br>

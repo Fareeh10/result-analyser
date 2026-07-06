@@ -1,6 +1,9 @@
 <section id="adminlogin">
     <p style="color:black">Login to access admin Panel</p><br>
-    <form action="/admin/adminpage" class="login-div" method="GET">
+    {{#if error}}
+        <p class="error-message" style="color:red; font-weight:bold;">{{error}}</p><Br>
+    {{/if}}
+    <form action="/admin/adminpage" class="login-div" method="POST">
         <h2>Admin Login</h2>
       
         <br>

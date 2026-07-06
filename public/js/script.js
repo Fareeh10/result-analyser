@@ -213,10 +213,18 @@ let passCounts = [];
 let failCounts = [];
 
 async function createAnalyticsPage(analyticsData){
+    if (!analyticsData || !Array.isArray(analyticsData.subjects) || analyticsData.subjects.length === 0) {
+        console.error("Analytics data missing or malformed", analyticsData);
+        const dashboard = document.getElementById("dashboard");
+        if (dashboard) {
+            dashboard.innerHTML = '<p class="error">Unable to load analytics data. Please retry or generate results again.</p>';
+        }
+        return;
+    }
 
     let optionsHtml = '';
     let subjects = analyticsData.subjects;
-    let students = Object.values(analyticsData.studentMap);
+    let students = analyticsData.studentMap ? Object.values(analyticsData.studentMap) : [];
     courseCodes = [];
     passPercentages = [];
 
@@ -587,14 +595,31 @@ function calculateGradeCount(subjectGrades){
 }
 
 function sortSubjectsByPassPercentage(subjects, resultAnalysis) {
+  if (!Array.isArray(subjects) || !Array.isArray(resultAnalysis)) {
+    return [];
+  }
+
+  const resultMap = new Map(
+    resultAnalysis
+      .filter(item => item && item.subjectwithCode_str)
+      .map(item => [item.subjectwithCode_str.split(' ')[0], item])
+  );
+
   return subjects
-    .map((subject, index) => ({
-      code: subject.courseCode,
-      name: subject.courseName,
-      passPercentage: resultAnalysis[index].pass_percentage_including_FE_withheld_and_Absent,
-      passCounts: resultAnalysis[index].pass_Count_including_FE_withheld_and_Absent,
-      failCounts: resultAnalysis[index].registered_students - resultAnalysis[index].pass_Count_including_FE_withheld_and_Absent
-    }))
+    .map((subject) => {
+      const analysis = resultMap.get(subject.courseCode);
+      const passPercentage = analysis ? Number(analysis.pass_percentage_including_FE_withheld_and_Absent) : 0;
+      const passCounts = analysis ? Number(analysis.pass_Count_including_FE_withheld_and_Absent) : 0;
+      const registered = analysis ? Number(analysis.registered_students) : 0;
+
+      return {
+        code: subject.courseCode,
+        name: subject.courseName,
+        passPercentage: Number.isFinite(passPercentage) ? passPercentage : 0,
+        passCounts: Number.isFinite(passCounts) ? passCounts : 0,
+        failCounts: registered > 0 ? registered - passCounts : 0
+      };
+    })
     .sort((a, b) => b.passPercentage - a.passPercentage); // best → worst
 }
 
