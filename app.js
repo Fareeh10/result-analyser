@@ -41,20 +41,28 @@ app.use("/", indexRoutes);
 app.use("/faculty", facultyRoutes);
 app.use("/admin", adminRoutes);
 
-const PORT = 3004; 
-const HOST = '0.0.0.0'; // important for network access 
+const PORT = process.env.PORT || 5000;
 
-const os = require('os');
-app.listen(PORT, HOST, () => { 
-  // find local IPv4 addresses 
-  const interfaces = os.networkInterfaces(); 
-  for (const name of Object.keys(interfaces)) 
-  { 
-      for (const iface of interfaces[name]) 
-      { 
-          if (iface.family === 'IPv4' && !iface.internal) { 
-            console.log(`Server available at http://${iface.address}:${PORT}`); 
-          } 
-      } 
-  } 
+app.listen(PORT, () => {
+
+    console.log(`Server running on ${PORT}`);
+
 });
+
+// // const PORT = 3004; 
+// const HOST = '0.0.0.0'; // important for network access 
+
+// const os = require('os');
+// app.listen(PORT, HOST, () => { 
+//   // find local IPv4 addresses 
+//   const interfaces = os.networkInterfaces(); 
+//   for (const name of Object.keys(interfaces)) 
+//   { 
+//       for (const iface of interfaces[name]) 
+//       { 
+//           if (iface.family === 'IPv4' && !iface.internal) { 
+//             console.log(`Server available at http://${iface.address}:${PORT}`); 
+//           } 
+//       } 
+//   } 
+// });
