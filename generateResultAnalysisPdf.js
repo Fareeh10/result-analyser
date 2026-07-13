@@ -308,7 +308,7 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   overallPassPercentage = (overallPassPercentage / Object.keys(batch_PassPercentages).length).toFixed(2);
   let last_year_result = await db.get().collection('batches').findOne({adm_year:year-1,dept:dept_short,batch:division}) ;
   let last_year_percentages = last_year_result?.passPercentages || [];
-  let last_year_passpercentage = ""; 
+  let last_year_passpercentage = "-"; 
   for(let i of last_year_percentages){
     if(i.semester == semester_number){
       last_year_passpercentage = i.percentage;
@@ -317,13 +317,13 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   }
   let second_last_year_result = await db.get().collection('batches').findOne({adm_year:year-2,dept:dept_short,batch:division});
   let second_last_year_percentages = second_last_year_result?.passPercentages || [];
-  let second_last_year_passpercentage = "";
-  if(second_last_year_passpercentage){
-    for(let i of second_last_year_percentages){
-      if(i.semester == semester_number){
-        second_last_year_passpercentage = i.percentage;
-        break;
-      }
+  let second_last_year_passpercentage = "-";
+  console.log("first checkpiny");
+  for(let i of second_last_year_percentages){
+    console.log("loop checkpiny");
+    if(i.semester == semester_number){
+      second_last_year_passpercentage = i.percentage;
+      break;
     }
   }
 
@@ -338,6 +338,8 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   doc.font("Helvetica-Bold")
   doc.text(last_year+" Admission",startX+onethird + 58, y+5)
   doc.text(second_last_year+" Admission",startX+(2*onethird)+58, y+5)
+
+ 
   doc.font("Helvetica")
   if(last_year_passpercentage !== ""){
     doc.text(last_year_passpercentage+'%',startX+onethird + 80, y+21)

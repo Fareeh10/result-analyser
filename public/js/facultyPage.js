@@ -91,7 +91,7 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
 
     let html = ``;
     for(let i=0;i<8;i++){
-        if(passPercentages[i])
+        if(passPercentages[i] && passPercentages[i].percentage != null)
         {
             if((i+1)==9){
                 html+=`
@@ -140,8 +140,9 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
         semesterOptions += `<option value="${semesters[i]}"${selected}>${semesters[i]}</option>`;
         console.log(semesters[i])
     }
-    const lastSemesterNum = parseInt(semesters[semesters.length - 1].slice(1));
-    semesterOptions += `<option value="S${lastSemesterNum + 1}">S${lastSemesterNum + 1}</option>`;
+    
+    //const lastSemesterNum = parseInt(semesters[semesters.length - 1].slice(1));
+    // semesterOptions += `<option value="S${lastSemesterNum + 1}">S${lastSemesterNum + 1}</option>`;
 
     let last_semester = semesters.at(-1);
 
@@ -975,25 +976,34 @@ function openSemesterModal(){
     }
     const select = document.getElementById('semester-select');
 
-    select.innerHTML = '';
+    select.innerHTML = `
+        <option value="1">S1</option>
+        <option value="2">S2</option>
+        <option value="3">S3</option>
+        <option value="4">S4</option>
+        <option value="5">S5</option>
+        <option value="6">S6</option>
+        <option value="7">S7</option>
+        <option value="8">S8</option>
+    `;
 
-    let count = 0;
-    for(let i=0;i<8;i++){
-        const option = document.createElement('option');
-        if(faculty_passPercentages[i])
-        {
-            option.value = i+1;
-            option.textContent = "S" + (i+1);
-            select.appendChild(option);
-            count++;
-        }
-    }
-    if(count==0){
-        const option = document.createElement('option');
-        option.value = 1;
-        option.textContent = "S1";
-        select.appendChild(option);
-    }
+    // let count = 0;
+    // for(let i=0;i<8;i++){
+    //     const option = document.createElement('option');
+    //     if(faculty_passPercentages[i])
+    //     {
+    //         option.value = i+1;
+    //         option.textContent = "S" + (i+1);
+    //         select.appendChild(option);
+    //         count++;
+    //     }
+    // }
+    // if(count==0){
+    //     const option = document.createElement('option');
+    //     option.value = 1;
+    //     option.textContent = "S1";
+    //     select.appendChild(option);
+    // }
 
     loadSemesterData(1);
 

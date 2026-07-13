@@ -64,8 +64,17 @@ module.exports = {
         dept,
         adm_year: lastYear + 1,
         batch,
+        passPercentages: [
+          { semester: 1, percentage: null },
+          { semester: 2, percentage: null },
+          { semester: 3, percentage: null },
+          { semester: 4, percentage: null },
+          { semester: 5, percentage: null },
+          { semester: 6, percentage: null },
+          { semester: 7, percentage: null },
+          { semester: 8, percentage: null }
+        ],
         students: [],
-        passPercentages: [{ semester: 1, percentage: null }]
       });
     }
 
