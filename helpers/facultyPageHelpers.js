@@ -294,24 +294,77 @@ module.exports = {
   },
 
   editTeacher : async(dept, year, batch, semester, oldCode, oldTeachers, newSubjectCode, newTeachers) => {
-    const result = await db.get().collection('teachers').updateOne(
-      {
-        dept,
-        adm_year: parseInt(year),
-        batch,
-        semester
-      },
-      {
-        $set: {
-          [`teachers.${newSubjectCode}`]: newTeachers
-        },
-        $unset: {
-          [`teachers.${oldCode}`]: ""
-        }
-      }
-    );
+    console.log("Dept:", dept);
+    console.log("Year:", year);
+    console.log("Batch:", batch);
+    console.log("Semester:", semester);
+    console.log("Old Code:", oldCode);
+    console.log("Old Teachers:", oldTeachers);
+    console.log("New Subject Code:", newSubjectCode);
+    console.log("New Teachers:", newTeachers);
 
-    console.log(result);
+    const result = '';
+    if (oldCode === newSubjectCode) {
+      // Only teacher(s) changed
+      const result = await db.get().collection('teachers').updateOne(
+        {
+          dept,
+          adm_year: parseInt(year),
+          batch,
+          semester
+        },
+        {
+          $set: {
+            [`teachers.${oldCode}`]: newTeachers
+          }
+        }
+      );
+
+      console.log("Teacher update:", result);
+    }
+    
+    else if (oldCode !== newSubjectCode && oldTeachers === newTeachers) {
+      // Only subject code changed
+      const result = await db.get().collection('teachers').updateOne(
+        {
+          dept,
+          adm_year: parseInt(year),
+          batch,
+          semester
+        },
+        {
+          $set: {
+            [`teachers.${newSubjectCode}`]: oldTeachers
+          },
+          $unset: {
+            [`teachers.${oldCode}`]: ""
+          }
+        }
+      );
+
+      console.log("Code update:", result);
+    }
+    else {
+      // Both subject code and teacher(s) changed
+      const result = await db.get().collection('teachers').updateOne(
+        {
+          dept,
+          adm_year: parseInt(year),
+          batch,
+          semester
+        },
+        {
+          $set: {
+            [`teachers.${newSubjectCode}`]: newTeachers
+          },
+          $unset: {
+            [`teachers.${oldCode}`]: ""
+          }
+        }
+      );
+
+      console.log("Code + teacher update:", result);
+    }
 
     if (result.matchedCount === 0) {
       return { status: "NOT_FOUND" };
@@ -334,7 +387,7 @@ module.exports = {
     if (!subjects_data || subjects_data.length === 0) return null;
     
     return { subjects: subjects_data };
-  }
+  },
 
 }
 

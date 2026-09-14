@@ -258,6 +258,7 @@ async function createAnalyticsPage(analyticsData){
     gradeCounts_values = convertToArrayValues2(gradeCounts);
 
     console.log(analyticsData.batch_name)
+    console.log(analyticsData.overallPassPercentage)
     let html = 
     `
     <br><br>
@@ -282,7 +283,7 @@ async function createAnalyticsPage(analyticsData){
 
         <div class="summary-card">
             <h2></i>&nbsp Overall Percentage</h2>
-            <h2>60%</h2>
+            <h2>${analyticsData.overallPassPercentage}%</h2>
         </div>
     </div>
 
@@ -298,18 +299,21 @@ async function createAnalyticsPage(analyticsData){
 
         <canvas id="gradechart1"></canvas>
     </div>
-    <br><br>
-    
-    <div class="chart-card">
-        <h3>Subject-wise Pass Percentage (Best → Worst)</h3>
-        <canvas id="gradeChart2"></canvas>
-    </div>
 
     <br><br>
     <div class="chart-card">
         <h3>Pass/Fail Distribution (Across All Subjects)</h3>
         <canvas id="passFailStacked"></canvas>
     </div>
+
+    <br><br>
+    
+    <div class="chart-card">
+        <h3>Subject-wise Pass Percentage</h3>
+        <canvas id="gradeChart2"></canvas>
+    </div>
+
+    
 
     <br><br>
     <br><br>
@@ -448,7 +452,7 @@ async function createAnalyticsPage(analyticsData){
                 {
                     label: "Pass",
                     data: passCounts,
-                    backgroundColor: "#22c55e"
+                    backgroundColor: "#1de252ff"
                 },
                 {
                     label: "Fail",

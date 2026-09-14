@@ -301,11 +301,21 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
     batch_PassPercentages.push(i.percentage);
   }
   let overallPassPercentage = 0;
+  let len = 0;
   for(let i in batch_PassPercentages){
-    overallPassPercentage += batch_PassPercentages[i];
+    if(batch_PassPercentages[i] !== null){
+      overallPassPercentage += batch_PassPercentages[i];
+      len++;
+    }
   }
 
-  overallPassPercentage = (overallPassPercentage / Object.keys(batch_PassPercentages).length).toFixed(2);
+  console.log(len);
+  if(len > 0)
+    overallPassPercentage = (overallPassPercentage / len).toFixed(2);
+  else
+    overallPassPercentage = '-';
+
+
   let last_year_result = await db.get().collection('batches').findOne({adm_year:year-1,dept:dept_short,batch:division}) ;
   let last_year_percentages = last_year_result?.passPercentages || [];
   let last_year_passpercentage = "-"; 
@@ -318,9 +328,7 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   let second_last_year_result = await db.get().collection('batches').findOne({adm_year:year-2,dept:dept_short,batch:division});
   let second_last_year_percentages = second_last_year_result?.passPercentages || [];
   let second_last_year_passpercentage = "-";
-  console.log("first checkpiny");
   for(let i of second_last_year_percentages){
-    console.log("loop checkpiny");
     if(i.semester == semester_number){
       second_last_year_passpercentage = i.percentage;
       break;
@@ -413,8 +421,9 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
     stream.on("finish", resolve);
     stream.on("error", reject);
   });
-
-  return total_Semester_Passpercentage;
+    console.log("Final Pass Percentages - Semester:", total_Semester_Passpercentage, "Overall:", overallPassPercentage);
+    console.log("checking if the values are valid numbers...");
+    return { total_Semester_Passpercentage, overallPassPercentage };
 }
 
 module.exports = generateResultAnalysisPDF;

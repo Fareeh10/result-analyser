@@ -353,10 +353,12 @@ router.post('/result',async (req,res)=>{
     await generateResultPDF(studentMap, courseCodes,batch_name,semester, outputPath1);
 
     let division = batch_name.split(" ")[1] ? batch_name.split(" ")[1] : ""
-    let total_Semester_Passpercentage = await generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_Count,presentAllSubjects_Count,withheldCount,publishedDate,batch_name,dept_short,semester,division,students.length,outputPath2);
+    let {total_Semester_Passpercentage, overallPassPercentage} = await generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_Count,presentAllSubjects_Count,withheldCount,publishedDate,batch_name,dept_short,semester,division,students.length,outputPath2);
 
     req.session.analyticsData.total_Semester_Passpercentage = total_Semester_Passpercentage;
-    
+    req.session.analyticsData.overallPassPercentage = overallPassPercentage;
+
+    console.log(req.session.analyticsData.total_Semester_Passpercentage, req.session.analyticsData.overallPassPercentage);
     // (OPTIONAL but useful sanity check)
     if (!fs.existsSync(outputPath1) || !fs.existsSync(outputPath2)) {
         throw new Error("PDF files not found");

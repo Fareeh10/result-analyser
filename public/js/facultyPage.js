@@ -138,7 +138,6 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
     for (let i = 0; i < semesters.length; i++) {
         let selected = (i === semesters.length - 1) ? " selected" : "";
         semesterOptions += `<option value="${semesters[i]}"${selected}>${semesters[i]}</option>`;
-        console.log(semesters[i])
     }
     
     //const lastSemesterNum = parseInt(semesters[semesters.length - 1].slice(1));
@@ -168,7 +167,6 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
                     <div class="teacher-card" data-code="${sub.subjectCode}" data-name="${sub.subjectName}" data-teachers="${sub.teacher}">
                             <div>
                             <h3>${sub.subjectCode}</h3>
-                            <p>${sub.subjectName}</p>
                             <p>${sub.teacher}</p>
                             </div>
                             <div class="teacher-card-actions">
@@ -280,115 +278,115 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
 })
 }
 
-const container = document.getElementById('subjects-container');
+// const container = document.getElementById('subjects-container');
 
-async function fetchSubjects(sem) {
-  const response = await fetch(`/faculty/getSubjects?dept=${dept}&semester=${sem}`);
-  const subjects_data = await response.json();
-  return subjects_data;
-}
+// async function fetchSubjects(sem) {
+//   const response = await fetch(`/faculty/getSubjects?dept=${dept}&semester=${sem}`);
+//   const subjects_data = await response.json();
+//   return subjects_data;
+// }
 
-(async function getSubjects() {
-    const subjects_data = await fetchSubjects(1);
+// (async function getSubjects() {
+//     const subjects_data = await fetchSubjects(1);
 
-    let subjects_html = '';
+//     let subjects_html = '';
 
-    if (Array.isArray(subjects_data.subjects) && subjects_data.subjects.length === 0) {
-        container.innerHTML = `
-            <div style="text-align:center; padding:20px; color:gray">
-                No subjects found
-            </div>
-        `;
-    }
-    else if (Array.isArray(subjects_data.subjects)) {
-        subjects_data.subjects.forEach(sub => {
-            subjects_html += `
-            <div class="subject-card"
-                data-code="${sub.subjectCode}"
-                data-name="${sub.subjectName}"
-                data-credit="${sub.credit}"
-                data-semester="${sub.semester}"
-                data-scheme="${sub.scheme}">
+//     if (Array.isArray(subjects_data.subjects) && subjects_data.subjects.length === 0) {
+//         container.innerHTML = `
+//             <div style="text-align:center; padding:20px; color:gray">
+//                 No subjects found
+//             </div>
+//         `;
+//     }
+//     else if (Array.isArray(subjects_data.subjects)) {
+//         subjects_data.subjects.forEach(sub => {
+//             subjects_html += `
+//             <div class="subject-card"
+//                 data-code="${sub.subjectCode}"
+//                 data-name="${sub.subjectName}"
+//                 data-credit="${sub.credit}"
+//                 data-semester="${sub.semester}"
+//                 data-scheme="${sub.scheme}">
 
-                <div>
-                    <b>${sub.subjectCode}</b>
-                    <p>${sub.subjectName}</p>
-                    <p>Credits: ${sub.credit}, Scheme: ${sub.scheme}</p>
-                </div>
+//                 <div>
+//                     <b>${sub.subjectCode}</b>
+//                     <p>${sub.subjectName}</p>
+//                     <p>Credits: ${sub.credit}, Scheme: ${sub.scheme}</p>
+//                 </div>
 
-                <div class="menu-wrapper">
-                    <i class="fa-solid fa-ellipsis-vertical menu-icon"></i>
+//                 <div class="menu-wrapper">
+//                     <i class="fa-solid fa-ellipsis-vertical menu-icon"></i>
 
                         
-                    <div class="dropdown-menu">
-                        <div class="dropdown-item edit-subject">
-                            <i class="fa-solid fa-pen"></i> Edit
-                        </div>
+//                     <div class="dropdown-menu">
+//                         <div class="dropdown-item edit-subject">
+//                             <i class="fa-solid fa-pen"></i> Edit
+//                         </div>
                                             
-                        <div class="dropdown-item delete-subject">
-                            <i class="fa-solid fa-trash"></i> Delete
-                        </div>
-                    </div>
-                </div>
+//                         <div class="dropdown-item delete-subject">
+//                             <i class="fa-solid fa-trash"></i> Delete
+//                         </div>
+//                     </div>
+//                 </div>
 
-            </div>`;
-        });
+//             </div>`;
+//         });
 
-        container.innerHTML = subjects_html;
-    }
+//         container.innerHTML = subjects_html;
+//     }
 
-    document.getElementById('semester-select-wrapper').addEventListener('change', async function() {
-        const selectedSemester = document.getElementById('subject-selector').value;
-        console.log('Selected Semester:', selectedSemester); // Debug log
-        const subjects_data = await fetchSubjects(selectedSemester);
+//     document.getElementById('semester-select-wrapper').addEventListener('change', async function() {
+//         const selectedSemester = document.getElementById('subject-selector').value;
+//         console.log('Selected Semester:', selectedSemester); // Debug log
+//         const subjects_data = await fetchSubjects(selectedSemester);
 
-        let subjects_html = '';
+//         let subjects_html = '';
 
-        if (Array.isArray(subjects_data.subjects) && subjects_data.subjects.length === 0) {
-            container.innerHTML = `
-                <div style="text-align:center; padding:20px; color:gray">
-                    No subjects found
-                </div>
-            `;
-        }
-        else if (Array.isArray(subjects_data.subjects)) {
-            subjects_data.subjects.forEach(sub => {
-                subjects_html += `
-                <div class="subject-card"
-                    data-code="${sub.subjectCode}"
-                    data-name="${sub.subjectName}"
-                    data-credit="${sub.credit}"
-                    data-semester="${sub.semester}"
-                    data-scheme="${sub.scheme}">
+//         if (Array.isArray(subjects_data.subjects) && subjects_data.subjects.length === 0) {
+//             container.innerHTML = `
+//                 <div style="text-align:center; padding:20px; color:gray">
+//                     No subjects found
+//                 </div>
+//             `;
+//         }
+//         else if (Array.isArray(subjects_data.subjects)) {
+//             subjects_data.subjects.forEach(sub => {
+//                 subjects_html += `
+//                 <div class="subject-card"
+//                     data-code="${sub.subjectCode}"
+//                     data-name="${sub.subjectName}"
+//                     data-credit="${sub.credit}"
+//                     data-semester="${sub.semester}"
+//                     data-scheme="${sub.scheme}">
 
-                    <div>
-                        <b>${sub.subjectCode}</b>
-                        <p>${sub.subjectName}</p>
-                        <p>Credits: ${sub.credit}, Scheme: ${sub.scheme}</p>
-                    </div>
+//                     <div>
+//                         <b>${sub.subjectCode}</b>
+//                         <p>${sub.subjectName}</p>
+//                         <p>Credits: ${sub.credit}, Scheme: ${sub.scheme}</p>
+//                     </div>
 
-                    <div class="menu-wrapper">
-                        <i class="fa-solid fa-ellipsis-vertical menu-icon"></i>
+//                     <div class="menu-wrapper">
+//                         <i class="fa-solid fa-ellipsis-vertical menu-icon"></i>
 
                             
-                        <div class="dropdown-menu">
-                            <div class="dropdown-item edit-subject">
-                                <i class="fa-solid fa-pen"></i> Edit
-                            </div>
+//                         <div class="dropdown-menu">
+//                             <div class="dropdown-item edit-subject">
+//                                 <i class="fa-solid fa-pen"></i> Edit
+//                             </div>
                                                 
-                            <div class="dropdown-item delete-subject">
-                                <i class="fa-solid fa-trash"></i> Delete
-                            </div>
-                        </div>
-                    </div>
+//                             <div class="dropdown-item delete-subject">
+//                                 <i class="fa-solid fa-trash"></i> Delete
+//                             </div>
+//                         </div>
+//                     </div>
 
-                </div>`;
-            });
+//                 </div>`;
+//             });
 
-            container.innerHTML = subjects_html;
-        }
-    });
-})();
+//             container.innerHTML = subjects_html;
+//         }
+//     });
+// })();
 
 document.addEventListener('click', function(e){
 
@@ -449,7 +447,6 @@ function semesterSelectFunction(){
                     <div class="teacher-card" data-code="${sub.subjectCode}" data-name="${sub.subjectName}" data-teachers="${sub.teacher}">
                             <div>
                             <h3>${sub.subjectCode}</h3>
-                            <p>${sub.subjectName}</p>
                             <p>${sub.teacher}</p>
                             </div>
                             <div class="teacher-card-actions">
@@ -641,7 +638,6 @@ async function rerenderTeacherDiv(){
                     <div class="teacher-card" data-code="${sub.subjectCode}" data-name="${sub.subjectName}" data-teachers="${sub.teacher}">
                             <div>
                             <h3>${sub.subjectCode}</h3>
-                            <p>${sub.subjectName}</p>
                             <p>${sub.teacher}</p>
                             </div>
                             <div class="teacher-card-actions">
@@ -975,35 +971,44 @@ function openSemesterModal(){
         }
     }
     const select = document.getElementById('semester-select');
+    select.innerHTML = ``;
+    // select.innerHTML = `
+    //     <option value="1">S1</option>
+    //     <option value="2">S2</option>
+    //     <option value="3">S3</option>
+    //     <option value="4">S4</option>
+    //     <option value="5">S5</option>
+    //     <option value="6">S6</option>
+    //     <option value="7">S7</option>
+    //     <option value="8">S8</option>
+    // `;
 
-    select.innerHTML = `
-        <option value="1">S1</option>
-        <option value="2">S2</option>
-        <option value="3">S3</option>
-        <option value="4">S4</option>
-        <option value="5">S5</option>
-        <option value="6">S6</option>
-        <option value="7">S7</option>
-        <option value="8">S8</option>
-    `;
+    console.log(faculty_passPercentages)
+    let count = 0;
+    for(let i=0;i<8;i++){
+        const option = document.createElement('option');
+        if(faculty_passPercentages[i].percentage !== null)
+        {
+            option.value = i+1;
+            option.textContent = "S" + (i+1);
+            select.appendChild(option);
+            count++;
+        }
+        else{
+            option.value = i+1;
+            option.textContent = "S" + (i+1);
+            select.appendChild(option);
+            count++;
+            break;
+        }
+    }
 
-    // let count = 0;
-    // for(let i=0;i<8;i++){
-    //     const option = document.createElement('option');
-    //     if(faculty_passPercentages[i])
-    //     {
-    //         option.value = i+1;
-    //         option.textContent = "S" + (i+1);
-    //         select.appendChild(option);
-    //         count++;
-    //     }
-    // }
-    // if(count==0){
-    //     const option = document.createElement('option');
-    //     option.value = 1;
-    //     option.textContent = "S1";
-    //     select.appendChild(option);
-    // }
+    if(count==0){
+        const option = document.createElement('option');
+        option.value = 1;
+        option.textContent = "S1";
+        select.appendChild(option);
+    }
 
     loadSemesterData(1);
 
