@@ -26,11 +26,11 @@ app.use(express.static(path.join(__dirname, 'public'))); //For every request, ch
 app.use(fileUpload());
 
 app.use(session({
-  secret: 'ktu-secret',
+  secret: process.env.SESSION_SECRET || 'ktu-secret',
   resave: false,
   saveUninitialized: false,
   cookie: {
-    maxAge: 2 * 60 * 60 * 1000 
+    maxAge: 2 * 60 * 60 * 1000
   }
 }));
 
@@ -49,20 +49,18 @@ app.use("/admin", adminRoutes);
 
 // });
 
-const PORT = 3004; 
-const HOST = '0.0.0.0'; // important for network access 
+const PORT = process.env.PORT || 3004;
+const HOST = '0.0.0.0';
 
 const os = require('os');
-app.listen(PORT, HOST, () => { 
-  // find local IPv4 addresses 
-  const interfaces = os.networkInterfaces(); 
-  for (const name of Object.keys(interfaces)) 
-  { 
-      for (const iface of interfaces[name]) 
-      { 
-          if (iface.family === 'IPv4' && !iface.internal) { 
-            console.log(`Server available at http://${iface.address}:${PORT}`); 
-          } 
-      } 
-  } 
+app.listen(PORT, HOST, () => {
+  console.log(`Server running on port ${PORT}`);
+  const interfaces = os.networkInterfaces();
+  for (const name of Object.keys(interfaces)) {
+    for (const iface of interfaces[name]) {
+      if (iface.family === 'IPv4' && !iface.internal) {
+        console.log(`Local network URL: http://${iface.address}:${PORT}`);
+      }
+    }
+  }
 });
