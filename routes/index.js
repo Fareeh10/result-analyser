@@ -5,6 +5,7 @@ const path = require('path');
 const homeHelpers = require('../helpers/homeHelpers');
 const { get } = require('../config/connection');
 const db = require('../config/connection');
+const facultyPageHelper = require('../helpers/facultyPageHelpers')
 
 router.get("/", async (req, res) => {
     const allYears = await homeHelpers.getAllYears();
@@ -27,10 +28,13 @@ router.get("/analytics", (req, res) => {
   res.json(req.session.analyticsData);
 });
 
-router.get("/facultylogin",(req,res)=>{
+router.get("/facultylogin", async (req,res)=>{
     const error = req.session.facultyLoginError;
     delete req.session.facultyLoginError;
-    res.render("facultylogin",{shownavlinks:false, error});
+    
+    const departments = await facultyPageHelper.getDepartments();
+    
+    res.render("facultylogin",{shownavlinks:false, error, departments});
 })
 
 router.get("/get-batches",async (req,res)=>{

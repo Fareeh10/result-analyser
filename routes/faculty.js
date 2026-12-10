@@ -50,9 +50,8 @@ router.get('/addYear', async (req, res) => {
   try {
     const dept = req.query.dept;
     const batches = Number(req.query.batches);
-    const students = Number(req.query.students);
 
-    await facultyPageHelper.addNewAdmission(dept, batches, students);
+    await facultyPageHelper.addNewAdmission(dept, batches);
     res.json({ success: true });
   } catch (err) {
     console.error(err);

@@ -38,7 +38,7 @@ module.exports = {
     return null;
   },
 
-  addNewAdmission : async(dept,batches, students)=>{
+  addNewAdmission : async(dept,batches)=>{
     const department = await db.get().collection('dept').findOne({ dept });
 
     const sortedDetails = department.details.sort(
@@ -52,7 +52,7 @@ module.exports = {
       { dept },
       {
         $push: {
-          details:{year: lastYear+1,students: students,batches: batches}
+          details:{year: lastYear+1,batches: batches}
         }
       }
     );
@@ -322,7 +322,7 @@ module.exports = {
 
       console.log("Teacher update:", result);
     }
-    
+
     else if (oldCode !== newSubjectCode && oldTeachers === newTeachers) {
       // Only subject code changed
       const result = await db.get().collection('teachers').updateOne(
@@ -388,6 +388,27 @@ module.exports = {
     
     return { subjects: subjects_data };
   },
+
+  getDepartments: async () => {
+      const departments = await db.get()
+          .collection('dept')
+          .find(
+              {},
+              {
+                  projection: {
+                      _id: 0,
+                      dept: 1
+                  }
+              }
+          )
+          .toArray();
+
+      const deptCodes = departments.map(d => d.dept);
+
+      console.log(deptCodes);
+
+      return deptCodes;
+  }
 
 }
 

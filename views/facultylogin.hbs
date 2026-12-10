@@ -11,7 +11,9 @@
         <div class="select-wrapper">
             <select name="dept" required> {{!-- only inputs with a name attribute are submitted. --}}
                 <option value="" disabled selected>Select department</option>
-                <option value="CSE">CSE</option>
+                {{#each departments}}
+                    <option value="{{this}}">{{this}}</option>
+                {{/each}}
             </select>
             <i class="fa-solid fa-chevron-down"></i>
         </div>

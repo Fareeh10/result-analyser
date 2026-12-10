@@ -68,7 +68,6 @@ async function generateResultPDF(studentMap , courseCodes, batch_name,semester, 
   function drawHeader(y) {
       drawRow(y, null, "black");
 
-      
       doc.font("Helvetica-Bold").fontSize(7);
 
       let x = startX;

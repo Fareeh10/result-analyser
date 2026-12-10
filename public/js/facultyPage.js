@@ -134,16 +134,27 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
         }
     }
  
+    console.log(semesters)
     let semesterOptions = ``
-    for (let i = 0; i < semesters.length; i++) {
-        let selected = (i === semesters.length - 1) ? " selected" : "";
+    let selected = "";
+    let last_semester;
+    let foundnull = false;
+    for (let i = 0; i < passPercentages.length; i++) {
+        if (passPercentages[i].percentage == null && !foundnull) {
+            selected = " selected"
+            last_semester = semesters[i];
+            console.log("Last semester:", last_semester);
+            foundnull = true;
+        }
+        else{
+            selected = ""
+        }
+        console.log("Selected or not:", selected);
         semesterOptions += `<option value="${semesters[i]}"${selected}>${semesters[i]}</option>`;
     }
     
     //const lastSemesterNum = parseInt(semesters[semesters.length - 1].slice(1));
     // semesterOptions += `<option value="S${lastSemesterNum + 1}">S${lastSemesterNum + 1}</option>`;
-
-    let last_semester = semesters.at(-1);
 
     const teacher_div_res = await fetch(`/faculty/getTeachers?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}&semester=${last_semester}`);
     if (!teacher_div_res.ok) {
@@ -1097,7 +1108,6 @@ document.getElementById('save-semester').onclick = async () => {
 
 const year_modal_overlay = document.getElementById('year-overlay')
 const modal_batches_field = document.getElementById('modal_batches_field');
-const modal_students_field = document.getElementById('modal_students_field');
 
 const addYearBtn = document.getElementById('add-year-btn')
 addYearBtn.addEventListener('click',()=>{
@@ -1110,7 +1120,6 @@ addYearBtn.addEventListener('click',()=>{
         cancelAddYearButton.style.display = "none";
         submitNewYearBtn.style.display = "block";
         modal_batches_field.value = 1;
-        modal_students_field.value = 0;
     }
   }
 })
@@ -1127,10 +1136,9 @@ submitNewYearBtn.addEventListener('click', async () => {
 
 confirmAddYearButton.addEventListener('click',async ()=>{
     const batches = Number(modal_batches_field.value);
-    const students = Number(modal_students_field.value);
- 
+
     const response = await fetch(
-        `/faculty/addYear?dept=${dept}&students=${students}&batches=${batches}`
+        `/faculty/addYear?dept=${dept}&batches=${batches}`
     );
 
     const result = await response.json();
@@ -1140,7 +1148,6 @@ confirmAddYearButton.addEventListener('click',async ()=>{
     cancelAddYearButton.style.display = "none";
     submitNewYearBtn.style.display = "block";
     modal_batches_field.value = 1;
-    modal_students_field.value = 0;
     location.reload();
 })
 
@@ -1150,7 +1157,6 @@ cancelAddYearButton.addEventListener('click',()=>{
     cancelAddYearButton.style.display = "none";
     submitNewYearBtn.style.display = "block";
     modal_batches_field.value = 1;
-    modal_students_field.value = 0;
 })
 
 const closeBtn = document.getElementById('close-btn');
@@ -1161,6 +1167,5 @@ closeBtn.addEventListener('click',()=>{
     cancelAddYearButton.style.display = "none";
     submitNewYearBtn.style.display = "block";
     modal_batches_field.value = 1;
-    modal_students_field.value = 0;
 })
 
