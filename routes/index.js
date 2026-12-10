@@ -337,6 +337,7 @@ router.post('/result',async (req,res)=>{
     const batch_name = split_array_dept + " " + split_array_batch 
     req.session.analyticsData = {students_count,passedAllSubjects_Count,batch_name,semester,subjects,studentMap,resultAnalysis}
 
+    const os = require("os");
     const path = require("path");
     const fs = require("fs");
     const archiver = require("archiver");
@@ -344,13 +345,11 @@ router.post('/result',async (req,res)=>{
     const generateResultPDF = require("../generateResultPdf");
     const generateResultAnalysisPDF = require("../generateResultAnalysisPdf");
 
-    const outputDir = path.join(__dirname, "../output");
-    const outputPath1 = path.join(outputDir, "result.pdf");
-    const outputPath2 = path.join(outputDir, "resultAnalysis.pdf");
-
-    if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir);
-    }
+    // Use a unique ID per request so concurrent users don't overwrite each other
+    const uniqueId = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
+    const outputDir = os.tmpdir(); // Always writable on cloud hosts
+    const outputPath1 = path.join(outputDir, `result-${uniqueId}.pdf`);
+    const outputPath2 = path.join(outputDir, `resultAnalysis-${uniqueId}.pdf`);
 
 
     // 1️⃣ Generate PDFs (must resolve AFTER finish)
@@ -376,6 +375,14 @@ router.post('/result',async (req,res)=>{
     );
 
     const archive = archiver("zip", { zlib: { level: 9 } });
+
+    // Clean up temporary PDFs after the download finishes or fails
+    const cleanup = () => {
+        fs.unlink(outputPath1, () => {});
+        fs.unlink(outputPath2, () => {});
+    };
+    res.on("finish", cleanup);
+    res.on("close", cleanup);
 
     // IMPORTANT: error handling
     archive.on("error", err => {

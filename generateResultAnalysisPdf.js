@@ -1,5 +1,5 @@
 const PDFDocument = require("pdfkit");
-const fs = require("fs"); //writes the PDF to disk
+// const fs = require("fs"); //writes the PDF to disk
 const path = require('path');
 const { get } = require('./config/connection');
 const db = require('./config/connection');
@@ -8,10 +8,18 @@ const db = require('./config/connection');
 async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_Count,presentAllSubjects_Count ,withheldCount,publishedDate,batch,dept_short, semester,division,student_count,outputPath) {
   
   const doc = new PDFDocument({ size: "A4"});
-  const stream = fs.createWriteStream(outputPath); //Opens a write stream to a file. Data will be written chunk by chunk
+  // const stream = fs.createWriteStream(outputPath); //Opens a write stream to a file. Data will be written chunk by chunk
   //A write stream is a way to write data gradually to a destination, instead of writing everything at once.
   
-  doc.pipe(stream); //means Send all PDF output into this file. PDFKit (doc) → WriteStream → result.pdf
+  // Tell the browser this response is a downloadable PDF
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${batch_name}-${semester}-results.pdf"`
+  );
+  //doc.pipe(stream); //means Send all PDF output into this file. PDFKit (doc) → WriteStream → result.pdf
+  
+  doc.pipe(res); //means Send all PDF output into this file. PDFKit (doc) → WriteStream → result.pdf
 
   year = Number(year);
   const semester_number = semester[1];
