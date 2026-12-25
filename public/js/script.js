@@ -132,7 +132,10 @@ if(year_select){
             body: formData
         })
         .then(res => {
-            if (!res.ok) throw new Error("Failed to generate PDF");
+            if (!res.ok) {
+                alert("Failed to generate PDF. Please verify the selected year and batch are correct and try again.");
+                throw new Error("Failed to generate PDF");
+            }
             return res.blob(); // reading as binary
         })
         .then(blob => {
