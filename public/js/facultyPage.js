@@ -942,26 +942,22 @@ function renderStudents(students, isInitial=false){
     count.textContent = `${students.length} students`;
 }
 
+document.getElementById('student-search').addEventListener('input', (e)=>{
 
-const studentSearch = document.getElementById('student-search');
-if (studentSearch) {
-    studentSearch.addEventListener('input', (e)=>{
+    const q = e.target.value.trim().toLowerCase();
 
-        const q = e.target.value.trim().toLowerCase();
+    if(q === ''){
+        renderStudents(allStudents);
+        return;
+    }
 
-        if(q === ''){
-            renderStudents(allStudents);
-            return;
-        }
+    const filtered = allStudents.filter(s =>
+        s.reg.toLowerCase().includes(q) ||
+        s.name.toLowerCase().includes(q)
+    );
 
-        const filtered = allStudents.filter(s =>
-            s.reg.toLowerCase().includes(q) ||
-            s.name.toLowerCase().includes(q)
-        );
-
-        renderStudents(filtered);
-    });
-}
+    renderStudents(filtered);
+});
 //--------------------------------------//
 
 document.addEventListener('click', (e) => {
