@@ -483,11 +483,18 @@ function semesterSelectFunction(){
 
     const select = document.getElementById('semester-selector')
     select.addEventListener('change', async() => {  
-    
+
+
+        document.querySelector('.teacher-cards').innerHTML = `<div style="text-align:center; color:gray; padding:20px; font-weight:bold">
+                    <span class="loader" aria-hidden="true"></span>
+                    <p style="margin:0; color:#6b7280;">Loading...</p>
+                </div>`
+
         const teacher_div_res = await fetch(`/faculty/getTeachers?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}&semester=${select.value}`);
         if (!teacher_div_res.ok) {
             alert("Failed to load teachers data");
-            throw new Error("Failed to fetch batch data");
+            document.querySelector('.teacher-cards').innerHTML = `Failed to load teachers data`
+            throw new Error("Failed to fetch teachers data");
         }
 
         document.getElementById("teacher-list-title").innerText = `${select.value} Teachers List`;
@@ -555,6 +562,8 @@ async function handleTeacherActions(e) {
 
         const semester = document.getElementById('semester-selector').value;
 
+        batchLoadingToast2.hidden = 'false'
+
         const res = await fetch('/faculty/deleteTeacher', {
             method: 'POST',
             headers: {
@@ -574,8 +583,10 @@ async function handleTeacherActions(e) {
         console.log(data)
 
         if (data.success) {
+            batchLoadingToast2.hidden = 'true'
             rerenderTeacherDiv();
         } else {
+            batchLoadingToast2.hidden = 'true'
             alert("Failed to delete teacher");
         }
     }
@@ -631,6 +642,8 @@ function openEditTeacherModal(code, teachers){
             return;
         }
 
+        editTeacherBtn.innerHTML = `Editing &nbsp <i class="fa-solid fa-spinner fa-spin btn-icon" style="color:white" aria-hidden="true"></i>`
+
         const res = await fetch(`/faculty/editTeacher`,{
             method: "POST",
             headers: {
@@ -661,15 +674,18 @@ function openEditTeacherModal(code, teachers){
         if (!res.ok) {
             console.error('Edit teacher failed', data);
             alert(data?.error || 'Failed to edit teacher');
+            editTeacherBtn.innerHTML = `Edit Teacher`
             return;
         }
 
         if(data.success){
+            editTeacherBtn.innerHTML = `Edit Teacher`
             editModal.classList.add('hidden');
             editOverlay.style.display = "none";
             rerenderTeacherDiv();
         }
         else{
+            editTeacherBtn.innerHTML = `Edit Teacher`
             alert("Failed to edit teacher");
         }
         
@@ -753,6 +769,8 @@ function openAddTeacherModal(){
             return;
         }
 
+        submitTeacherBtn.innerHTML = `Adding new Teacher &nbsp <i class="fa-solid fa-spinner fa-spin btn-icon" style="color:white" aria-hidden="true"></i>`
+
         const res = await fetch(`/faculty/addTeacher`,{
             method: "POST",
             headers: {
@@ -772,10 +790,12 @@ function openAddTeacherModal(){
             document.getElementById('teacher-subject-code').value = '';
             document.getElementById('teachers-names').value = '';
             showToast("Teacher added successfully");
+            submitTeacherBtn.innerHTML = `Add new Teacher`
             rerenderTeacherDiv()
         }
         else{
             alert("Failed to add teacher");
+            submitTeacherBtn.innerHTML = `Add new Teacher`
         }
         
     }
@@ -876,7 +896,8 @@ function initCSVUpload(){
             alert("Please upload a CSV file");
             return;
         }
-
+        
+        updateBtn.innerHTML = `Updating Students List &nbsp <i class="fa-solid fa-spinner fa-spin btn-icon" style="color:white" aria-hidden="true"></i>`
         const csvFile = csv_field.files[0];
 
         // Proper way to read file in browser
@@ -932,6 +953,7 @@ function initCSVUpload(){
             alert(data.error || "Failed to update students list");
         } else {
             alert("Students list updated successfully");
+            updateBtn.innerHTML = `Updating Students List`
             removeBtn2.click();
         }
     });
@@ -1109,6 +1131,10 @@ document.getElementById('save-semester').onclick = async () => {
         alert("Invalid percentage");
         return;
     }
+ 
+    let save_btn = document.getElementById('save-semester');
+
+    save_btn.innerHTML = `saving&nbsp <i class="fa-solid fa-spinner fa-spin btn-icon" style="color:white" aria-hidden="true"></i>`
 
     const res = await fetch('/faculty/updateSemester', {
         method:'POST',
@@ -1125,12 +1151,11 @@ document.getElementById('save-semester').onclick = async () => {
     const responseData = await res.json();
     if (!res.ok) {
         alert(responseData.error || "Failed to update semester");
+        save_btn.innerHTML = `save`
         return;
     }
     
     document.getElementById('semester-percentage').value = '';
-
-    semesterModal.style.display = "none";
 
     // Update locally without refetching
     let data = faculty_passPercentages.find(s => s.semester == sem);
@@ -1150,6 +1175,9 @@ document.getElementById('save-semester').onclick = async () => {
             break;
         }
     }
+
+    save_btn.innerHTML = `save`
+    semesterModal.style.display = "none";
 };
 
 
