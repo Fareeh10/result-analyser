@@ -17,34 +17,34 @@ let batchRequestController2;
 if (year_selecter && batch_selecter && loadBatchBtn) {
     year_selecter.addEventListener('change',async ()=>{
 
-    loadBatchBtn.disabled = true;
-    loadBatchBtn.style.backgroundColor = "rgb(150, 150, 150)";
-    let batchDataDiv = document.getElementById('batch-data-div');
-    batchDataDiv.innerHTML = `
-        <div class="icon-div">
-                    <i class="fa-solid fa-folder-open"></i>
-                </div>
-                <p style="font-weight:bold; color:gray;text-align: center;padding-inline:10px">Select both year of admission and batch to load batch data</p>
-    `
-    
-    batchDataDiv.style.backgroundColor = "#FCFCFC"
-    batchDataDiv.style.border = "1px solid"
-    batchDataDiv.style.borderColor = "rgba(0, 0, 0, 0.251)"
+        if (!dept) {
+            alert("Unable to determine department. Please reload the faculty page.");
+            return;
+        }
 
-    if (!dept) {
-        alert("Unable to determine department. Please reload the faculty page.");
-        return;
-    }
+        loadBatchBtn.disabled = true;
+        batch_selecter.disabled = true;
+        batch_selecter.innerHTML = '<option value="" disabled selected hidden>Select Batch</option>';
+        batchLoadingToast2.hidden = false;
 
-    batchRequestController2?.abort(); // Abort any ongoing batch fetch request because the user has changed the year selection. This prevents race conditions and ensures that only the latest request is processed.
-    batchRequestController2 = new AbortController(); // Create a new AbortController for the current request. This allows us to cancel this specific request if the user changes the year again before it completes.
-    const requestController2 = batchRequestController2; 
+        loadBatchBtn.style.backgroundColor = "rgb(150, 150, 150)";
+        let batchDataDiv = document.getElementById('batch-data-div');
+        batchDataDiv.innerHTML = `
+            <div class="icon-div">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <p style="font-weight:bold; color:gray;text-align: center;padding-inline:10px">Select both year of admission and batch to load batch data</p>
+        `
+        
+        batchDataDiv.style.backgroundColor = "#FCFCFC"
+        batchDataDiv.style.border = "1px solid"
+        batchDataDiv.style.borderColor = "rgba(0, 0, 0, 0.251)"
 
-    batchLoadingToast2.hidden = false;
-    batch_selecter.disabled = true;
-    batch_selecter.innerHTML = '<option value="" disabled selected hidden>Select Batch</option>';
-    
-    let selected_year = year_selecter.value;
+        batchRequestController2?.abort(); // Abort any ongoing batch fetch request because the user has changed the year selection. This prevents race conditions and ensures that only the latest request is processed.
+        batchRequestController2 = new AbortController(); // Create a new AbortController for the current request. This allows us to cancel this specific request if the user changes the year again before it completes.
+        const requestController2 = batchRequestController2; 
+        
+        let selected_year = year_selecter.value;
 
         try{
             // call backend via fetch
@@ -62,6 +62,7 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
             const batches = await response.json();
 
             if (requestController2.signal.aborted) return;
+            console.log(batches);
 
             batches.forEach(batch => {
                 const option = document.createElement("option");
@@ -70,7 +71,7 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
                 batch_selecter.appendChild(option);
             });
 
-            batch_selecter.disabled = true; //enabling the batch select dropdown
+            batch_selecter.disabled = false; //enabling the batch select dropdown
         }catch (error) {
                 if (error.name !== "AbortError") {
                     alert("Failed to fetch batches for the selected year.");

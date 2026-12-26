@@ -95,7 +95,6 @@ if(year_select){
             if (requestController.signal.aborted) return;
             console.log(batches);
 
-            //adding new options
             batches.forEach(batch=>{
                 const option = document.createElement("option");
                 option.value = batch;
