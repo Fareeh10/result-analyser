@@ -31,9 +31,14 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
     batchDataDiv.style.border = "1px solid"
     batchDataDiv.style.borderColor = "rgba(0, 0, 0, 0.251)"
 
+    if (!dept) {
+        alert("Unable to determine department. Please reload the faculty page.");
+        return;
+    }
+
     batchRequestController2?.abort(); // Abort any ongoing batch fetch request because the user has changed the year selection. This prevents race conditions and ensures that only the latest request is processed.
     batchRequestController2 = new AbortController(); // Create a new AbortController for the current request. This allows us to cancel this specific request if the user changes the year again before it completes.
-    const requestController2 = batchRequestController; 
+    const requestController2 = batchRequestController2; 
 
     batchLoadingToast2.hidden = false;
     batch_selecter.disabled = true;
@@ -41,46 +46,41 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
     
     let selected_year = year_selecter.value;
 
-    if (!dept) {
-        alert("Unable to determine department. Please reload the faculty page.");
-        return;
-    }
+        try{
+            // call backend via fetch
+            const response = await fetch(
+                `/faculty/batches?dept=${dept}&year=${selected_year}`,{
+                    method: "GET",
+                    signal: requestController2.signal 
+                }
+            );
 
-    try{
-        // call backend via fetch
-        const response = await fetch(
-            `/faculty/batches?dept=${dept}&year=${selected_year}`,{
-                method: "GET",
-                signal: requestController2.signal 
+            if(!response.ok) {
+                throw new Error("Failed to fetch batches for the selected year.");
             }
-        );
 
-        if(!response.ok) {
-            throw new Error("Failed to fetch batches for the selected year.");
-        }
+            const batches = await response.json();
 
-        const batches = await response.json();
+            if (requestController2.signal.aborted) return;
 
-        if (requestController2.signal.aborted) return;
+            batches.forEach(batch => {
+                const option = document.createElement("option");
+                option.value = batch;
+                option.textContent = batch;
+                batch_selecter.appendChild(option);
+            });
 
-        batches.forEach(batch => {
-            const option = document.createElement("option");
-            option.value = batch;
-            option.textContent = batch;
-            batch_selecter.appendChild(option);
-        });
-
-        batch_select.disabled = true; //enabling the batch select dropdown
-    }catch (error) {
-            if (error.name !== "AbortError") {
-                alert("Failed to fetch batches for the selected year.");
+            batch_selecter.disabled = true; //enabling the batch select dropdown
+        }catch (error) {
+                if (error.name !== "AbortError") {
+                    alert("Failed to fetch batches for the selected year.");
+                }
+            } finally {
+                if (batchRequestController2 === requestController2) {
+                    batchLoadingToast2.hidden = true;
+                }
             }
-        } finally {
-            if (batchRequestController2 === requestController2) {
-                batchLoadingToast2.hidden = true;
-            }
-        }
-})
+    })
 
 
     batch_selecter.addEventListener('change',()=>{
@@ -322,7 +322,7 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
         applyBadgeColors()
         initCSVUpload()
         semesterSelectFunction();
-    }catch{
+    }catch(err){
         console.error(err);
         alert('Failed to load batch data');
         batchDataDiv.innerHTML = `
