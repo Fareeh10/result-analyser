@@ -202,6 +202,8 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
         const data2 = await teacher_div_res.json();
         const subjects = data2.subjects;
 
+        let teacherCardsDiv = document.getElementById('teacher-cards')
+
         let teachersHtml = ``;
         if(subjects.length === 0){
             teachersHtml = `
@@ -209,6 +211,8 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
                     No data available for this semester
                 </div>
             `
+            teacherCardsDiv.style.justifyContent = "center";
+
         }
         else{
             subjects.forEach(sub => {
@@ -236,6 +240,8 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
                         </div>
 
                     `
+                   teacherCardsDiv.style.justifyContent = "flex-start";
+
             });
         }
 
@@ -483,9 +489,14 @@ function semesterSelectFunction(){
 
     const select = document.getElementById('semester-selector')
     select.addEventListener('change', async() => {  
+        
+        let teacherCardsDiv = document.querySelector('.teacher-cards');
 
+        teacherCardsDiv.innerHTML = ``
 
-        document.querySelector('.teacher-cards').innerHTML = `<div style="text-align:center; color:gray; padding:20px; font-weight:bold">
+        teacherCardsDiv.style.justifyContent = "center";
+
+        teacherCardsDiv.innerHTML = `<div style="text-align:center; color:gray; padding:20px; font-weight:bold">
                     <span class="loader" aria-hidden="true"></span>
                     <p style="margin:0; color:#6b7280;">Loading...</p>
                 </div>`
@@ -534,10 +545,11 @@ function semesterSelectFunction(){
                     </div>
 
                 `
+            teacherCardsDiv.style.justifyContent = "flex-start";
             });
         }
         
-        document.querySelector('.teacher-cards').innerHTML = teachersHtml;
+        teacherCardsDiv.innerHTML = teachersHtml;
         
     })
 
@@ -693,13 +705,16 @@ function openEditTeacherModal(code, teachers){
 }
 async function rerenderTeacherDiv(){
 
-    console.log('C1')
+    let teacherCardsDiv = document.querySelector('.teacher-cards');
     let semester = document.getElementById('semester-selector').value;
+
+    batchLoadingToast2.hidden = "false"
+
     const teacher_div_res = await fetch(`/faculty/getTeachers?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}&semester=${semester}`);
 
     const data2 = await teacher_div_res.json();
     const subjects = data2.subjects;
-    console.log(subjects)
+
     let teachersHtml = ``;
     if(subjects.length === 0){
         teachersHtml = `
@@ -707,6 +722,7 @@ async function rerenderTeacherDiv(){
                 No data available for this semester
             </div>
         `
+        teacherCardsDiv.style.justifyContent = "center";
     }
     else{
         subjects.forEach(sub => {
@@ -734,10 +750,12 @@ async function rerenderTeacherDiv(){
                     </div>
 
                 `
+                teacherCardsDiv.style.justifyContent = "flex-start";
+
         });
     }
-    document.getElementById('teacher-cards').innerHTML = teachersHtml;
-    
+    teacherCardsDiv.innerHTML = teachersHtml;
+    batchLoadingToast2.hidden = "true"
 }
 
 

@@ -169,7 +169,7 @@ if(year_select){
             analyticsBtn.style.display = 'block';
         } catch (err) {
             console.error(err);
-            alert("Failed to generate PDF. Please verify the selected year and batch are correct and try again.");
+            alert("Failed to generate PDF. Please ensure the PDF, selected year and batch are correct and try again.");
         } finally {
             btn_label.textContent = 'Generate Result Reports';
             btn_icon.className = 'fa-solid fa-download btn-icon';
