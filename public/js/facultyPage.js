@@ -574,7 +574,7 @@ async function handleTeacherActions(e) {
 
         const semester = document.getElementById('semester-selector').value;
 
-        batchLoadingToast2.hidden = 'false'
+        batchLoadingToast2.hidden = false;
 
         const res = await fetch('/faculty/deleteTeacher', {
             method: 'POST',
@@ -595,10 +595,10 @@ async function handleTeacherActions(e) {
         console.log(data)
 
         if (data.success) {
-            batchLoadingToast2.hidden = 'true'
+            batchLoadingToast2.hidden = true;
             rerenderTeacherDiv();
         } else {
-            batchLoadingToast2.hidden = 'true'
+            batchLoadingToast2.hidden = true;
             alert("Failed to delete teacher");
         }
     }
@@ -708,7 +708,7 @@ async function rerenderTeacherDiv(){
     let teacherCardsDiv = document.querySelector('.teacher-cards');
     let semester = document.getElementById('semester-selector').value;
 
-    batchLoadingToast2.hidden = "false"
+    batchLoadingToast2.hidden = false;
 
     const teacher_div_res = await fetch(`/faculty/getTeachers?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}&semester=${semester}`);
 
@@ -755,7 +755,7 @@ async function rerenderTeacherDiv(){
         });
     }
     teacherCardsDiv.innerHTML = teachersHtml;
-    batchLoadingToast2.hidden = "true"
+    batchLoadingToast2.hidden = true;
 }
 
 
