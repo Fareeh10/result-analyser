@@ -1,5 +1,5 @@
 const PDFDocument = require("pdfkit");
-// const fs = require("fs"); //writes the PDF to disk
+const fs = require("fs");
 const path = require('path');
 const { get } = require('./config/connection');
 const db = require('./config/connection');
@@ -8,18 +8,13 @@ const db = require('./config/connection');
 async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_Count,presentAllSubjects_Count ,withheldCount,publishedDate,batch,dept_short, semester,division,student_count,outputPath) {
   
   const doc = new PDFDocument({ size: "A4"});
-  // const stream = fs.createWriteStream(outputPath); //Opens a write stream to a file. Data will be written chunk by chunk
-  //A write stream is a way to write data gradually to a destination, instead of writing everything at once.
-  
-  // Tell the browser this response is a downloadable PDF
-  res.setHeader("Content-Type", "application/pdf");
-  res.setHeader(
-    "Content-Disposition",
-    `attachment; filename="${batch_name}-${semester}-results.pdf"`
-  );
-  //doc.pipe(stream); //means Send all PDF output into this file. PDFKit (doc) → WriteStream → result.pdf
-  
-  doc.pipe(res); //means Send all PDF output into this file. PDFKit (doc) → WriteStream → result.pdf
+  const stream = fs.createWriteStream(outputPath);
+  const pdfFinished = new Promise((resolve, reject) => {
+    stream.once("finish", resolve);
+    stream.once("error", reject);
+    doc.once("error", reject);
+  });
+  doc.pipe(stream);
 
   year = Number(year);
   const semester_number = semester[1];
@@ -35,7 +30,7 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   //mes logo rectangle
   let left_rect_width = (doc.page.width-startX)*0.15
   doc.rect(startX,y,left_rect_width,75).stroke();
-  doc.image("image.png", startX+8, y+3, { width: left_rect_width-14, height: 66 });
+  doc.image(path.join(__dirname, "image.png"), startX+8, y+3, { width: left_rect_width-14, height: 66 });
   
   //right rectangle
   right_rect_width = left_rect_width*1.10;
@@ -424,11 +419,7 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   // End PDF
   doc.end();
 
-  // Wait until file writing finishes
-  await new Promise((resolve, reject) => {
-    stream.on("finish", resolve);
-    stream.on("error", reject);
-  });
+  await pdfFinished;
     console.log("Final Pass Percentages - Semester:", total_Semester_Passpercentage, "Overall:", overallPassPercentage);
     console.log("checking if the values are valid numbers...");
     return { total_Semester_Passpercentage, overallPassPercentage };

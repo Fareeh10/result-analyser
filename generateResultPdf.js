@@ -1,22 +1,16 @@
 const PDFDocument = require("pdfkit");
-// const fs = require("fs"); //writes the PDF to disk
+const fs = require("fs");
 
 async function generateResultPDF(studentMap , courseCodes, batch_name,semester, outputPath) {
 
   const doc = new PDFDocument({ size: "A4", layout: "landscape" });
-  
-  //const stream = fs.createWriteStream(outputPath); //Opens a write stream to a file. Data will be written chunk by chunk
-  //A write stream is a way to write data gradually to a destination, instead of writing everything at once.
-  
-  // Tell the browser this response is a downloadable PDF
-  res.setHeader("Content-Type", "application/pdf");
-  res.setHeader(
-    "Content-Disposition",
-    `attachment; filename="${batch_name}-${semester}-results.pdf"`
-  );
-  //doc.pipe(stream); //means Send all PDF output into this file. PDFKit (doc) → WriteStream → result.pdf
-  
-  doc.pipe(res); //means Send all PDF output into this file. PDFKit (doc) → WriteStream → result.pdf
+  const stream = fs.createWriteStream(outputPath);
+  const pdfFinished = new Promise((resolve, reject) => {
+    stream.once("finish", resolve);
+    stream.once("error", reject);
+    doc.once("error", reject);
+  });
+  doc.pipe(stream);
 // PDF content
 
   //title
@@ -170,11 +164,7 @@ async function generateResultPDF(studentMap , courseCodes, batch_name,semester, 
   // End PDF
   doc.end();
 
-  // Wait until file writing finishes
-  await new Promise((resolve, reject) => {
-    stream.on("finish", resolve);
-    stream.on("error", reject);
-  });
+  await pdfFinished;
 }
 
 function drawTableHeader(doc, startX, y, colWidths, courseCodes) {
