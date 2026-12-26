@@ -166,7 +166,7 @@ if(year_select){
             a.remove();
             window.URL.revokeObjectURL(url);
 
-            analyticsBtn.style.display = 'block';
+            // analyticsBtn.style.display = 'block';
         } catch (err) {
             console.error(err);
             alert("Failed to generate PDF. Please ensure the PDF, selected year and batch are correct and try again.");

@@ -202,7 +202,7 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
         const data2 = await teacher_div_res.json();
         const subjects = data2.subjects;
 
-        let teacherCardsDiv = document.getElementById('teacher-cards')
+        let content_pos;
 
         let teachersHtml = ``;
         if(subjects.length === 0){
@@ -211,7 +211,7 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
                     No data available for this semester
                 </div>
             `
-            teacherCardsDiv.style.justifyContent = "center";
+            content_pos = "justify-content : center";
 
         }
         else{
@@ -240,7 +240,7 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
                         </div>
 
                     `
-                   teacherCardsDiv.style.justifyContent = "flex-start";
+                   content_pos = "justify-content : flex-start";
 
             });
         }
@@ -320,7 +320,7 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
                 </div>
 
                 <p id="teacher-list-title" class="bold" style="text-align: center; width:100%;color:black; margin-top: 7px; margin-bottom:12px; font-size: clamp(16px, 3vw, 20px);">${last_semester} Teachers List</p>
-                <div class="teacher-cards" id="teacher-cards">
+                <div class="teacher-cards" style = ${content_pos} id="teacher-cards">
                     ${teachersHtml}
                 </div>
             </div>
