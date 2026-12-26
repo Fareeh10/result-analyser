@@ -1,7 +1,7 @@
 const year_selecter  = document.getElementById('year_selecter')
 const batch_selecter = document.getElementById('batch_selecter')
 const loadBatchBtn = document.getElementById('load-batch-btn')
-const batchLoadingToast2 = document.getElementById("batch-loading-toast");
+const batchLoadingToast2 = document.getElementById("batch-loading-toast-2");
 const facultyTitle = document.querySelector(".faculty-title")
 const dept = facultyTitle ? facultyTitle.dataset.dept : null;
 
