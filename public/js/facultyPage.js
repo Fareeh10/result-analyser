@@ -29,13 +29,14 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
 
         loadBatchBtn.style.backgroundColor = "rgb(150, 150, 150)";
         let batchDataDiv = document.getElementById('batch-data-div');
+
         batchDataDiv.innerHTML = `
             <div class="icon-div">
                         <i class="fa-solid fa-folder-open"></i>
                     </div>
-                    <p style="font-weight:bold; color:gray;text-align: center;padding-inline:10px">Select both year of admission and batch to load batch data</p>
+            <p style="font-weight:bold; color:gray;text-align: center;padding-inline:10px">Select both year of admission and batch to load batch data</p>
         `
-        
+        batchDataDiv.style.padding = '30px 0px 20px 0px';
         batchDataDiv.style.backgroundColor = "#FCFCFC"
         batchDataDiv.style.border = "1px solid"
         batchDataDiv.style.borderColor = "rgba(0, 0, 0, 0.251)"
@@ -100,6 +101,8 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
                 <p style="margin:0; color:#6b7280;">Loading batch data...</p>
             </div>
         `;
+
+        batchDataDiv.style.padding = '0px';
 
         try{
             let res = await fetch(`/faculty/batchData?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}`);

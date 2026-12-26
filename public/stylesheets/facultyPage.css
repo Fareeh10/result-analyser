@@ -664,6 +664,10 @@ hr{
     width:100%;
 }
 
+#semester-select{
+    background-color: #fff;
+}
+
 .teacher-div label {
   font-size: 0.875rem;
   font-weight: 500;
@@ -911,26 +915,25 @@ hr{
 
 .toast {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
-    transform: translateY(10px);       /* Starts slightly lower */
+    transform: translateY(-10px);       /* Starts slightly lower */
     width: min(300px, calc(100vw - 40px)); /* Fits nicely with 20px margins on mobile */
-    min-height: 50px;
-    background: #ffffff;
-    border: 1px solid #d1d5db;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    color: #16a34a;
-    padding: 10px 18px;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    z-index: 1000;
     display: flex;
-    justify-content: center;
     align-items: center;
-    text-align: center;
-    border-radius: 8px;
+    gap: 11px;
+    min-height: 52px;
+    padding: 13px 18px;
+    border: 1px solid #d1d5db;
+    border-left: 4px solid #16804a;
+    border-radius: 6px;
+    background: #fff;
+    color: #1f2937;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    font-size: 15px;
     font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    z-index: 1050;
 }
 
 .toast.show {
@@ -950,4 +953,8 @@ hr{
     font-weight: bold;
     font-size: 16px;
     transition: all 0.3s ease;
+}
+
+#add-year-btn{
+    margin-bottom : 5px;
 }
