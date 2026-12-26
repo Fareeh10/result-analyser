@@ -62,37 +62,57 @@ if(dropzone && pdf_field){
 
 const year_select = document.getElementById("year-select");
 const batch_select = document.getElementById("batch-select");
+const batchLoadingToast = document.getElementById("batch-loading-toast");
+let batchRequestController;
 
 if(year_select){
     year_select.addEventListener('change',async()=>{
- 
+
         let year = year_select.value;
 
-        //fetching batches for the selected year from server
-        const response =  await fetch(`/get-batches?year=${year}`,{
-            method: "GET"
-        });
+        batchRequestController?.abort(); // Abort any ongoing batch fetch request because the user has changed the year selection. This prevents race conditions and ensures that only the latest request is processed.
+        batchRequestController = new AbortController(); // Create a new AbortController for the current request. This allows us to cancel this specific request if the user changes the year again before it completes.
+        const requestController = batchRequestController; 
 
-        if(!response.ok) {
-            alert("Failed to fetch batches for the selected year.");
-            return;
-        }
-
-        const batches = await response.json();
-        console.log(batches)
-
-        //clearing previous options
+        batchLoadingToast.hidden = false;
+        batch_select.disabled = true;
         batch_select.innerHTML = '<option value="" disabled selected hidden>Select Batch</option>';
 
-        //adding new options
-        batches.forEach(batch=>{
-            const option = document.createElement("option");
-            option.value = batch;
-            option.textContent = batch;
-            batch_select.appendChild(option);
-        });
+        try {
+            //fetching batches for the selected year from server
+            const response = await fetch(`/get-batches?year=${year}`, {
+                method: "GET", // fetch(url, { method: "GET", signal }) is default so this line is not necessary
+                signal: requestController.signal 
+                // Attachs the signal from the current AbortController to the fetch request. This allows us to cancel this request if needed.
+                // signal is an option in the fetch() options object. It accepts an AbortSignal, usually taken from an AbortController:
+            });
 
-        batch_select.disabled = false; //enabling the batch select dropdown
+            if(!response.ok) {
+                throw new Error("Failed to fetch batches for the selected year.");
+            }
+
+            const batches = await response.json();
+            if (requestController.signal.aborted) return;
+            console.log(batches);
+
+            //adding new options
+            batches.forEach(batch=>{
+                const option = document.createElement("option");
+                option.value = batch;
+                option.textContent = batch;
+                batch_select.appendChild(option);
+            });
+
+            batch_select.disabled = false; //enabling the batch select dropdown
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                alert("Failed to fetch batches for the selected year.");
+            }
+        } finally {
+            if (batchRequestController === requestController) {
+                batchLoadingToast.hidden = true;
+            }
+        }
     });
 
     batch_select.addEventListener('change',()=>{
@@ -101,56 +121,61 @@ if(year_select){
         }
     })
 
+    const btn_label = btn.querySelector('.btn-label');
+    const btn_icon = btn.querySelector('.btn-icon');
 
-    btn.addEventListener('click',()=>{
-
-        //checking if the files are uploaded
-        if(!pdf_field.files[0]){
+    btn.addEventListener('click', async () => {
+        if (!pdf_field.files[0]) {
             alert("Please Choose a File");
             return;
         }
 
-        let year = year_select.value; 
-        let batch = batch_select.value;
+        const year = year_select.value;
+        const batch = batch_select.value;
 
-        if(!year || !batch){
+        if (!year || !batch) {
             alert("Please select both Year and Batch");
             return;
         }
 
-        //Obtaining the pdf and csv file and adding it to a formData variable
-        const formData = new FormData(); //created empty formdata - FormData lets you collect key-value pairs representing form fields and their values, similar to how a form submits data traditionally, but with JavaScript control.    
-        formData.append("pdfFile",pdf_field.files[0]); //add a key pdfFile having the selcted file as value
-        formData.append("year",year);
-        formData.append("batch",batch)
+        const formData = new FormData();
+        formData.append("pdfFile", pdf_field.files[0]);
+        formData.append("year", year);
+        formData.append("batch", batch);
 
         btn.disabled = true;
-        analyticsBtn.style.display = 'block';
+        btn_label.textContent = 'Generate Result Reports';
+        btn_icon.className = 'fa-solid fa-spinner fa-spin btn-icon';
 
-        fetch('/result', {
-            method: "POST",
-            body: formData
-        })
-        .then(res => {
+        try {
+            const res = await fetch('/result', {
+                method: "POST",
+                body: formData
+            });
+
             if (!res.ok) {
-                alert("Failed to generate PDF. Please verify the selected year and batch are correct and try again.");
                 throw new Error("Failed to generate PDF");
             }
-            return res.blob(); // reading as binary
-        })
-        .then(blob => {
-            const url = window.URL.createObjectURL(blob);
 
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "KTU_Results.zip";  
+            a.download = "KTU_Results.zip";
             document.body.appendChild(a);
             a.click();
             a.remove();
-
             window.URL.revokeObjectURL(url);
-        })
-    })
+
+            analyticsBtn.style.display = 'block';
+        } catch (err) {
+            console.error(err);
+            alert("Failed to generate PDF. Please verify the selected year and batch are correct and try again.");
+        } finally {
+            btn_label.textContent = 'Generate Result Reports';
+            btn_icon.className = 'fa-solid fa-download btn-icon';
+        }
+    });
 }
 
 const hamburgerBtn = document.getElementById("hamburger-btn")

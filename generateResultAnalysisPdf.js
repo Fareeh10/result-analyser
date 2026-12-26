@@ -6,7 +6,6 @@ const db = require('./config/connection');
 
 
 async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_Count,presentAllSubjects_Count ,withheldCount,publishedDate,batch,dept_short, semester,division,student_count,outputPath) {
-  
   const doc = new PDFDocument({ size: "A4"});
   const stream = fs.createWriteStream(outputPath);
   const pdfFinished = new Promise((resolve, reject) => {

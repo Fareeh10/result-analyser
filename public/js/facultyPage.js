@@ -1,6 +1,7 @@
 const year_selecter  = document.getElementById('year_selecter')
 const batch_selecter = document.getElementById('batch_selecter')
 const loadBatchBtn = document.getElementById('load-batch-btn')
+const batchLoadingToast2 = document.getElementById("batch-loading-toast");
 const facultyTitle = document.querySelector(".faculty-title")
 const dept = facultyTitle ? facultyTitle.dataset.dept : null;
 
@@ -10,6 +11,8 @@ let faculty_students;
 if (!dept) {
     console.warn("facultyPage: missing .faculty-title data-dept; batch requests will be disabled.");
 }
+
+let batchRequestController2;
 
 if (year_selecter && batch_selecter && loadBatchBtn) {
     year_selecter.addEventListener('change',async ()=>{
@@ -28,8 +31,14 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
     batchDataDiv.style.border = "1px solid"
     batchDataDiv.style.borderColor = "rgba(0, 0, 0, 0.251)"
 
-    batch_selecter.disabled = false;
-    batch_selecter.innerHTML = `<option value="" disabled selected>Select Batch</option>`;
+    batchRequestController2?.abort(); // Abort any ongoing batch fetch request because the user has changed the year selection. This prevents race conditions and ensures that only the latest request is processed.
+    batchRequestController2 = new AbortController(); // Create a new AbortController for the current request. This allows us to cancel this specific request if the user changes the year again before it completes.
+    const requestController2 = batchRequestController; 
+
+    batchLoadingToast2.hidden = false;
+    batch_selecter.disabled = true;
+    batch_selecter.innerHTML = '<option value="" disabled selected hidden>Select Batch</option>';
+    
     let selected_year = year_selecter.value;
 
     if (!dept) {
@@ -37,19 +46,40 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
         return;
     }
 
-    // call backend via fetch
-    const response = await fetch(
-        `/faculty/batches?dept=${dept}&year=${selected_year}`
-    );
+    try{
+        // call backend via fetch
+        const response = await fetch(
+            `/faculty/batches?dept=${dept}&year=${selected_year}`,{
+                method: "GET",
+                signal: requestController2.signal 
+            }
+        );
 
-    const batches = await response.json();
+        if(!response.ok) {
+            throw new Error("Failed to fetch batches for the selected year.");
+        }
 
-    batches.forEach(batch => {
-        const option = document.createElement("option");
-        option.value = batch;
-        option.textContent = batch;
-        batch_selecter.appendChild(option);
-    });
+        const batches = await response.json();
+
+        if (requestController2.signal.aborted) return;
+
+        batches.forEach(batch => {
+            const option = document.createElement("option");
+            option.value = batch;
+            option.textContent = batch;
+            batch_selecter.appendChild(option);
+        });
+
+        batch_select.disabled = true; //enabling the batch select dropdown
+    }catch (error) {
+            if (error.name !== "AbortError") {
+                alert("Failed to fetch batches for the selected year.");
+            }
+        } finally {
+            if (batchRequestController2 === requestController2) {
+                batchLoadingToast2.hidden = true;
+            }
+        }
 })
 
 
@@ -59,233 +89,251 @@ if (year_selecter && batch_selecter && loadBatchBtn) {
     })
 
     loadBatchBtn.addEventListener('click',async()=>{
-    let batchDataDiv = document.getElementById('batch-data-div');
-    batchDataDiv.innerHTML = ``//<span class="loader"></span>
-    batchDataDiv.style.backgroundColor = "transparent"
-    batchDataDiv.style.border = "0"
 
-    let res = await fetch(`/faculty/batchData?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}`);
-    if (!res.ok) {
-        alert("Failed to load batch data");
-        throw new Error("Failed to fetch batch data");
-    }
-    let data = await res.json();
-    let passPercentages = data.passPercentages;
-    let semesters = [];
-    for(let i of passPercentages){
-        semesters.push("S"+i.semester)
-    }
-
-    if(semesters.length === 0){
-        semesters.push("S1")
-    }
-    else{
-        if(semesters.at(-1) !== "S8"){
-            semesters.push("S"+(passPercentages.at(-1).semester + 1))
-        }
-    }
-    
-    let students = data.students;
-    faculty_passPercentages = passPercentages;
-    faculty_students = students;
-
-    let html = ``;
-    for(let i=0;i<8;i++){
-        if(passPercentages[i] && passPercentages[i].percentage != null)
-        {
-            if((i+1)==9){
-                html+=`
-                <tr>
-                    <td style="border-radius: 0px 0px 0px 10px;">S${passPercentages[i].semester}</td>
-                    <td style="border-radius: 0px 0px 10px 0px;">${passPercentages[i].percentage}%</td>
-                </tr>
-            `
-            }
-            else{
-                html+=`
-                <tr>
-                    <td>S${passPercentages[i].semester}</td>
-                    <td>
-                        <span class="percentage-badge" data-percentage="${passPercentages[i].percentage}">
-                            ${passPercentages[i].percentage}%
-                        </span>
-                    </td>
-                </tr>
-            `
-            }
-        }
-        else{
-            if((i+1)==8){
-                html+=`
-                    <tr>
-                        <td style="border-radius: 0px 0px 0px 10px;">S${i+1}</td>
-                        <td style="border-radius: 0px 0px 10px 0px;">-</td>
-                    </tr>
-                `
-            }
-            else{
-                html+=`
-                    <tr>
-                        <td>S${i+1}</td>
-                        <td>-</td>
-                    </tr>
-                `
-            }
-        }
-    }
- 
-    console.log(semesters)
-    let semesterOptions = ``
-    let selected = "";
-    let last_semester;
-    let foundnull = false;
-    for (let i = 0; i < passPercentages.length; i++) {
-        if (passPercentages[i].percentage == null && !foundnull) {
-            selected = " selected"
-            last_semester = semesters[i];
-            console.log("Last semester:", last_semester);
-            foundnull = true;
-        }
-        else{
-            selected = ""
-        }
-        console.log("Selected or not:", selected);
-        semesterOptions += `<option value="${semesters[i]}"${selected}>${semesters[i]}</option>`;
-    }
-    
-    //const lastSemesterNum = parseInt(semesters[semesters.length - 1].slice(1));
-    // semesterOptions += `<option value="S${lastSemesterNum + 1}">S${lastSemesterNum + 1}</option>`;
-
-    const teacher_div_res = await fetch(`/faculty/getTeachers?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}&semester=${last_semester}`);
-    if (!teacher_div_res.ok) {
-        alert("Failed to load teachers data");
-        throw new Error("Failed to fetch batch data");
-    }
-    const data2 = await teacher_div_res.json();
-    const subjects = data2.subjects;
-
-    let teachersHtml = ``;
-    if(subjects.length === 0){
-        teachersHtml = `
-            <div style="text-align:center; color:gray; padding:20px; font-weight:bold">
-                No data available for this semester
+        let batchDataDiv = document.getElementById('batch-data-div');
+        batchDataDiv.style.backgroundColor = "transparent"
+        batchDataDiv.style.border = "0"
+        batchDataDiv.innerHTML = `
+            <div class="batch-loading" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 16px; gap:12px;">
+                <span class="loader" aria-hidden="true"></span>
+                <p style="margin:0; color:#6b7280;">Loading batch data...</p>
             </div>
-        `
-    }
-    else{
-        subjects.forEach(sub => {
-            teachersHtml+=`
-                    <div class="teacher-card" data-code="${sub.subjectCode}" data-name="${sub.subjectName}" data-teachers="${sub.teacher}">
-                            <div>
-                            <h3>${sub.subjectCode}</h3>
-                            <p>${sub.teacher}</p>
-                            </div>
-                            <div class="teacher-card-actions">
-                                <div class="menu-wrapper">
-                                    <i class="fa-solid fa-ellipsis-vertical menu-icon"></i>
+        `;
 
-                                    <div class="dropdown-menu">
-                                        <div class="dropdown-item edit-item">
-                                            <i class="fa-solid fa-pen"></i> Edit
-                                        </div>
-                                        
-                                        <div class="dropdown-item delete-item">
-                                            <i class="fa-solid fa-trash"></i> Delete
+        try{
+            let res = await fetch(`/faculty/batchData?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}`);
+            if (!res.ok) {
+                alert("Failed to load batch data");
+                throw new Error("Failed to fetch batch data");
+            }
+            let data = await res.json();
+            let passPercentages = data.passPercentages;
+            let semesters = [];
+            for(let i of passPercentages){
+                semesters.push("S"+i.semester)
+            }
+
+            if(semesters.length === 0){
+                semesters.push("S1")
+            }
+            else{
+                if(semesters.at(-1) !== "S8"){
+                    semesters.push("S"+(passPercentages.at(-1).semester + 1))
+                }
+            }
+            
+            let students = data.students;
+            faculty_passPercentages = passPercentages;
+            faculty_students = students;
+
+        let html = ``;
+        for(let i=0;i<8;i++){
+            if(passPercentages[i] && passPercentages[i].percentage != null)
+            {
+                if((i+1)==9){
+                    html+=`
+                    <tr>
+                        <td style="border-radius: 0px 0px 0px 10px;">S${passPercentages[i].semester}</td>
+                        <td style="border-radius: 0px 0px 10px 0px;">${passPercentages[i].percentage}%</td>
+                    </tr>
+                `
+                }
+                else{
+                    html+=`
+                    <tr>
+                        <td>S${passPercentages[i].semester}</td>
+                        <td>
+                            <span class="percentage-badge" data-percentage="${passPercentages[i].percentage}">
+                                ${passPercentages[i].percentage}%
+                            </span>
+                        </td>
+                    </tr>
+                `
+                }
+            }
+            else{
+                if((i+1)==8){
+                    html+=`
+                        <tr>
+                            <td style="border-radius: 0px 0px 0px 10px;">S${i+1}</td>
+                            <td style="border-radius: 0px 0px 10px 0px;">-</td>
+                        </tr>
+                    `
+                }
+                else{
+                    html+=`
+                        <tr>
+                            <td>S${i+1}</td>
+                            <td>-</td>
+                        </tr>
+                    `
+                }
+            }
+        }
+    
+        console.log(semesters)
+        let semesterOptions = ``
+        let selected = "";
+        let last_semester;
+        let foundnull = false;
+        for (let i = 0; i < passPercentages.length; i++) {
+            if (passPercentages[i].percentage == null && !foundnull) {
+                selected = " selected"
+                last_semester = semesters[i];
+                console.log("Last semester:", last_semester);
+                foundnull = true;
+            }
+            else{
+                selected = ""
+            }
+            console.log("Selected or not:", selected);
+            semesterOptions += `<option value="${semesters[i]}"${selected}>${semesters[i]}</option>`;
+        }
+        
+        //const lastSemesterNum = parseInt(semesters[semesters.length - 1].slice(1));
+        // semesterOptions += `<option value="S${lastSemesterNum + 1}">S${lastSemesterNum + 1}</option>`;
+
+        const teacher_div_res = await fetch(`/faculty/getTeachers?dept=${dept}&year=${year_selecter.value}&batch=${batch_selecter.value}&semester=${last_semester}`);
+        if (!teacher_div_res.ok) {
+            alert("Failed to load teachers data");
+            throw new Error("Failed to fetch batch data");
+        }
+        const data2 = await teacher_div_res.json();
+        const subjects = data2.subjects;
+
+        let teachersHtml = ``;
+        if(subjects.length === 0){
+            teachersHtml = `
+                <div style="text-align:center; color:gray; padding:20px; font-weight:bold">
+                    No data available for this semester
+                </div>
+            `
+        }
+        else{
+            subjects.forEach(sub => {
+                teachersHtml+=`
+                        <div class="teacher-card" data-code="${sub.subjectCode}" data-name="${sub.subjectName}" data-teachers="${sub.teacher}">
+                                <div>
+                                <h3>${sub.subjectCode}</h3>
+                                <p>${sub.teacher}</p>
+                                </div>
+                                <div class="teacher-card-actions">
+                                    <div class="menu-wrapper">
+                                        <i class="fa-solid fa-ellipsis-vertical menu-icon"></i>
+
+                                        <div class="dropdown-menu">
+                                            <div class="dropdown-item edit-item">
+                                                <i class="fa-solid fa-pen"></i> Edit
+                                            </div>
+                                            
+                                            <div class="dropdown-item delete-item">
+                                                <i class="fa-solid fa-trash"></i> Delete
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+                        </div>
+
+                    `
+            });
+        }
+
+        batchDataDiv.innerHTML = `
+            <h2 style="margin-top: 0px;">${year_selecter.value} ${dept} - ${batch_selecter.value} Batch</h2>
+            <div class="faculty-page-div">
+                <div class="faculty-left-div">
+                    <div class="title-seprator">
+                        <p class="bold" style="text-align: left; width:100%; margin:0px">Previous Semester Results</p>
+                        <i id="edit-semester-btn" style="color: rgb(25, 193, 25);cursor:pointer; margin:0px" class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <table id="semester-table">
+                        <tr>
+                            <th style="border-radius: 10px 0px 0px 0px;">Semester</th> 
+                            <th style="border-radius: 0px 10px 0px 0px;">Pass Percentage</th> 
+                        </tr>
+                        ${html}
+
+                    </table>
+                </div>
+
+                <div class="faculty-right-div">
+                    <div class="bold title-seprator"><div style="display:flex;justify-content:start;align-items:center"><i class="fa-solid fa-users"></i> <p style="margin:0px">&nbsp Students Data</p></div></div>
+                    <p class="bold" style="text-align: left; width:100%;margin-bottom: 0px; margin-top: 7px;color:black">Update Students List</p>
+                    <p class="text-helper" style="text-align: left; margin-top: 5px;color: #6b7280;font-size: 15px;">Register No, Name (one student per line)</p>
+                    <div class="upload-dropzone" id="dropzone2">
+
+                        <!-- EMPTY STATE -->
+                        <div class="upload-empty">
+                            <div class="upload-icon">
+                            <i class="fa-regular fa-file-lines"></i>
                             </div>
+                            <p class="dropPdf-text">Drop your CSV File here</p>
+                            <p class="browse-text">or click to browse</p>
+                        </div>
+
+                        <!-- FILLED STATE -->
+                        <div class="upload-filled">
+                            <div class="success-icon">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div class="file-info">
+                                <p class="dropPdf-text file-text"></p>
+                                <p class="browse-text file-kb"></p>
+                            </div>
+                            <button class="remove-btn">&times;</button>
+                        </div>
+
+                        <input type="file" id="csvFile" accept=".csv, text/csv" hidden />
                     </div>
-
-                `
-        });
-    }
-
-    batchDataDiv.innerHTML = `
-        <h2 style="margin-top: 0px;">${year_selecter.value} ${dept} - ${batch_selecter.value} Batch</h2>
-        <div class="faculty-page-div">
-            <div class="faculty-left-div">
+                    <button id="update-students-list-btn">Update Students List</button>
+                    <button id="view-students-btn" style="margin-top:12px">View Students List</button>
+                </div>
+                </div>
+            </div>
+            <br><br>
+            <div style="width:100%">
                 <div class="title-seprator">
-                    <p class="bold" style="text-align: left; width:100%; margin:0px">Previous Semester Results</p>
-                    <i id="edit-semester-btn" style="color: rgb(25, 193, 25);cursor:pointer; margin:0px" class="fa-solid fa-pen-to-square"></i>
+                    <div style="display:flex;justify-content:start;align-items:center"><i class="fa-solid fa-chalkboard-user"></i> <p style="margin:0px">&nbsp <b>Teachers</b></p></div>
                 </div>
-                <table id="semester-table">
-                    <tr>
-                        <th style="border-radius: 10px 0px 0px 0px;">Semester</th> 
-                        <th style="border-radius: 0px 10px 0px 0px;">Pass Percentage</th> 
-                    </tr>
-                    ${html}
-
-                </table>
             </div>
 
-            <div class="faculty-right-div">
-                <div class="bold title-seprator"><div style="display:flex;justify-content:start;align-items:center"><i class="fa-solid fa-users"></i> <p style="margin:0px">&nbsp Students Data</p></div></div>
-                <p class="bold" style="text-align: left; width:100%;margin-bottom: 0px; margin-top: 7px;color:black">Update Students List</p>
-                <p class="text-helper" style="text-align: left; margin-top: 5px;color: #6b7280;font-size: 15px;">Register No, Name (one student per line)</p>
-                <div class="upload-dropzone" id="dropzone2">
+            <div class="teacher-div">
 
-                    <!-- EMPTY STATE -->
-                    <div class="upload-empty">
-                        <div class="upload-icon">
-                        <i class="fa-regular fa-file-lines"></i>
-                        </div>
-                        <p class="dropPdf-text">Drop your CSV File here</p>
-                        <p class="browse-text">or click to browse</p>
+                <p class="bold" style="text-align: left; width:100%;color:black;  margin-bottom:12px; font-size: clamp(16px, 3vw, 20px);">Choose Semester</p>
+                <!-- Action Buttons -->
+                <div class="actions">
+                    <div class="select-wrapper faculty-select-wrapper teacher-select-wrapper" style="width: 100%;">
+                    <select name="semester-selector" id="semester-selector">
+                            ${semesterOptions}
+                        </select>
+                        <i class="fa-solid fa-chevron-down"></i>
                     </div>
-
-                    <!-- FILLED STATE -->
-                    <div class="upload-filled">
-                        <div class="success-icon">
-                            <i class="fa-solid fa-check"></i>
-                        </div>
-                        <div class="file-info">
-                            <p class="dropPdf-text file-text"></p>
-                            <p class="browse-text file-kb"></p>
-                        </div>
-                        <button class="remove-btn">&times;</button>
-                    </div>
-
-                    <input type="file" id="csvFile" accept=".csv, text/csv" hidden />
+                    <button id="add-teacher-btn" class="faculty-green-btn">+ Add Teachers</button>
+                    
                 </div>
-                <button id="update-students-list-btn">Update Students List</button>
-                <button id="view-students-btn" style="margin-top:12px">View Students List</button>
-            </div>
-            </div>
-        </div>
-        <br><br>
-        <div style="width:100%">
-            <div class="title-seprator">
-                <div style="display:flex;justify-content:start;align-items:center"><i class="fa-solid fa-chalkboard-user"></i> <p style="margin:0px">&nbsp <b>Teachers</b></p></div>
-            </div>
-        </div>
 
-        <div class="teacher-div">
-
-            <p class="bold" style="text-align: left; width:100%;color:black;  margin-bottom:12px; font-size: clamp(16px, 3vw, 20px);">Choose Semester</p>
-            <!-- Action Buttons -->
-            <div class="actions">
-                <div class="select-wrapper faculty-select-wrapper teacher-select-wrapper" style="width: 100%;">
-                <select name="semester-selector" id="semester-selector">
-                        ${semesterOptions}
-                    </select>
-                    <i class="fa-solid fa-chevron-down"></i>
+                <p id="teacher-list-title" class="bold" style="text-align: center; width:100%;color:black; margin-top: 7px; margin-bottom:12px; font-size: clamp(16px, 3vw, 20px);">${last_semester} Teachers List</p>
+                <div class="teacher-cards" id="teacher-cards">
+                    ${teachersHtml}
                 </div>
-                <button id="add-teacher-btn" class="faculty-green-btn">+ Add Teachers</button>
-                
             </div>
-
-            <p id="teacher-list-title" class="bold" style="text-align: center; width:100%;color:black; margin-top: 7px; margin-bottom:12px; font-size: clamp(16px, 3vw, 20px);">${last_semester} Teachers List</p>
-            <div class="teacher-cards" id="teacher-cards">
-                ${teachersHtml}
-            </div>
-        </div>
-    `;
-
-    batchDataDiv.style.height = "fit-content"
-    applyBadgeColors()
-    initCSVUpload()
-    semesterSelectFunction();
+        `;
+        batchDataDiv.style.height = "fit-content"
+        applyBadgeColors()
+        initCSVUpload()
+        semesterSelectFunction();
+    }catch{
+        console.error(err);
+        alert('Failed to load batch data');
+        batchDataDiv.innerHTML = `
+            <p style="text-align:center;color:#b91c1c;padding:24px;margin:0;">
+                Could not load batch data. Please try again.
+            </p>
+        `;
+    }
+    finally{
+        loadBatchBtn.disabled = false;
+    }
 })
 }
 

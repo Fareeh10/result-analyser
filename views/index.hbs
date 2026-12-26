@@ -58,13 +58,22 @@
         </div>
         
         <br>
-        <button style="margin-top:10px" class="primary-btn" id="generate-btn">Generate Result Reports &nbsp<i class="fa-solid fa-download"style="color:white"></i></button><!--<i class="fa-regular fa-file-lines"></i>-->
+        <button style="margin-top:10px" class="primary-btn" id="generate-btn">
+            <span class="btn-label">Generate Result Reports</span>&nbsp;
+            <i class="fa-solid fa-download btn-icon" style="color:white" aria-hidden="true"></i>
+        </button><!--<i class="fa-regular fa-file-lines"></i>-->
+
         <button id="analyticsBtn" class="primary-btn" style="display: none">View Analytics &nbsp<i class="fa-solid fa-chart-line"style="color:white"></i></button>
     </div>
     <br>
 </section>
 
 <section id="dashboard"></section>
+
+<div id="batch-loading-toast" class="loading-toast" role="status" aria-live="polite" hidden>
+    <span class="loading-spinner" aria-hidden="true"></span>
+    <span>Please wait...</span>
+</div>
 
 <!-- 
 
