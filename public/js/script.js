@@ -141,6 +141,7 @@ if(year_select){
         formData.append("year", year);
         formData.append("batch", batch);
 
+        btn.disabled = true;
         btn_label.textContent = 'Generate Result Reports';
         btn_icon.className = 'fa-solid fa-spinner fa-spin btn-icon';
 
@@ -169,6 +170,7 @@ if(year_select){
             console.error(err);
             alert("Failed to generate PDF. Please ensure the PDF, selected year and batch are correct and try again.");
         } finally {
+            btn.disabled = false;
             btn_label.textContent = 'Generate Result Reports';
             btn_icon.className = 'fa-solid fa-download btn-icon';
         }
@@ -657,5 +659,6 @@ if(loginBtn){
     loginBtn.addEventListener('click',()=>{
         const departmentSelector = document.getElementById('departmentSelector');
         const value = departmentSelector.value;
+        
     })
 }
