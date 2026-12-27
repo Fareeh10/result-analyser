@@ -915,17 +915,19 @@ hr{
 
 .toast {
     position: fixed;
-    transform: translateY(-10px);       /* Starts slightly lower */
-    width: min(300px, calc(100vw - 40px)); /* Fits nicely with 20px margins on mobile */
+    top: 20px;                         /* Pins to the top of the viewport */
     left: 0;
     right: 0;
     margin-inline: auto;
+    width: min(300px, calc(100vw - 40px));
     z-index: 1000;
+    
     display: flex;
     align-items: center;
     gap: 11px;
     min-height: 52px;
     padding: 13px 18px;
+    
     border: 1px solid #d1d5db;
     border-left: 4px solid #16804a;
     border-radius: 6px;
@@ -934,13 +936,20 @@ hr{
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
     font-size: 15px;
     font-weight: 600;
+    
+    /* Animation & Hidden State */
+    opacity: 0;
+    transform: translateY(-10px);      /* Starts slightly higher */
+    pointer-events: none;              /* Prevents blocking clicks while hidden */
+    transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .toast.show {
     opacity: 1;
-    transform: translateY(0);          /* Slides up gently into place */
+    transform: translateY(0);          /* Slides down gently into place */
     pointer-events: auto;
 }
+
 
 
 .faculty-red-btn{

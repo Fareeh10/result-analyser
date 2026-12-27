@@ -37,7 +37,6 @@ if(dropzone && pdf_field){
 
     pdf_field.addEventListener("change", () => {
         if (pdf_field.files.length) {
-            btn.disabled = false;
             document.getElementById("dropzone").classList.add("success");
             fileText.innerHTML = pdf_field.files[0].name
             fileSize.innerHTML = (pdf_field.files[0].size / 1024).toFixed(2) + " KB"
@@ -114,11 +113,11 @@ if(year_select){
         }
     });
 
-    batch_select.addEventListener('change',()=>{
-        if(batch_select.value && year_select.value){
-            btn.disabled = false; //enabling the generate button when both year and batch are selected
-        }
-    })
+    // batch_select.addEventListener('change',()=>{
+    //     if(batch_select.value && year_select.value){
+    //         btn.disabled = false; //enabling the generate button when both year and batch are selected
+    //     }
+    // })
 
     const btn_label = btn.querySelector('.btn-label');
     const btn_icon = btn.querySelector('.btn-icon');
@@ -142,7 +141,6 @@ if(year_select){
         formData.append("year", year);
         formData.append("batch", batch);
 
-        btn.disabled = true;
         btn_label.textContent = 'Generate Result Reports';
         btn_icon.className = 'fa-solid fa-spinner fa-spin btn-icon';
 
@@ -659,6 +657,5 @@ if(loginBtn){
     loginBtn.addEventListener('click',()=>{
         const departmentSelector = document.getElementById('departmentSelector');
         const value = departmentSelector.value;
-        
     })
 }

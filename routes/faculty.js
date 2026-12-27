@@ -15,7 +15,7 @@ const facultyAuth = (req, res, next) => {
 
 router.post('/login', async (req, res) => {
     const { dept, password } = req.body;
-    const expectedPassword = process.env.FACULTY_PASSWORD || 'faculty123';
+    const expectedPassword = process.env.FACULTY_PASSWORD;
 
     if (!password || password !== expectedPassword) {
         req.session.facultyLoginError = 'Invalid password';
