@@ -29,7 +29,7 @@ async function generateResultAnalysisPDF(resultAnalysis,year,passedAllSubjects_C
   //mes logo rectangle
   let left_rect_width = (doc.page.width-startX)*0.15
   doc.rect(startX,y,left_rect_width,75).stroke();
-  doc.image(path.join(__dirname, "image.jpeg"), startX+8, y+3, { width: left_rect_width-14, height: 66 });
+  doc.image(path.join(__dirname, "image.jpeg"), startX+8, y+3, { width: left_rect_width-30, height: 66 });
   
   //right rectangle
   right_rect_width = left_rect_width*1.10;
