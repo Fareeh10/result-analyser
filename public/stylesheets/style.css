@@ -650,7 +650,7 @@ input:focus,select:focus {
   align-items: center;
   gap: 11px;
   min-height: 42px;
-  padding: 18px 18px;
+  padding: 5px 18px;
   border: 1px solid #d1d5db;
   border-radius: 20px;
   background: rgb(25, 193, 25);
