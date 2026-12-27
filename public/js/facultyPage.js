@@ -810,7 +810,7 @@ function openAddTeacherModal(){
         if(res.ok){
             document.getElementById('teacher-subject-code').value = '';
             document.getElementById('teachers-names').value = '';
-            showToast("New Teacher added");
+            // showToast("New Teacher added");
             submitTeacherBtn.innerHTML = `Add new Teacher`
             rerenderTeacherDiv()
         }
