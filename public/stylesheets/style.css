@@ -652,7 +652,7 @@ input:focus,select:focus {
   min-height: 52px;
   padding: 13px 18px;
   border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border-radius: 15px;
   background: rgb(25, 193, 25);
   color: #fff;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
