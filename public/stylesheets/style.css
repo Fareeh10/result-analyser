@@ -650,7 +650,7 @@ input:focus,select:focus {
   align-items: center;
   gap: 11px;
   min-height: 42px;
-  padding: 5px 18px;
+  padding: 18px 18px;
   border: 1px solid #d1d5db;
   border-radius: 20px;
   background: rgb(25, 193, 25);
@@ -658,8 +658,6 @@ input:focus,select:focus {
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
   font-size: 15px;
   font-weight: 600;
-  max-width: calc(100vw - 48px);;
-  width: max-content,
 }
 
 .loading-toast[hidden] {
@@ -684,8 +682,6 @@ input:focus,select:focus {
   .loading-toast {
     right: 14px;
     bottom: 14px;
-    left: 14px;
-    justify-content: center;
   }
 }
 
